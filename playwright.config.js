@@ -4,7 +4,7 @@ module.exports = defineConfig({
   testDir: './specs',
   fullyParallel: false, // Changed to false to run tests sequentially
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 1 : 0,
   workers: 1, // Run one test at a time
   reporter: 'html',
   timeout: 60000,
