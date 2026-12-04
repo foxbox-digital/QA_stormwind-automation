@@ -86,9 +86,9 @@ class AdminAssignCourseModalPage extends BasePage {
      * Select a student by checking their checkbox
      * @param {string} studentName - Name of the student
      */
-    async selectStudent(studentName) {
+    async selectStudent(studentName, { force = false } = {}) {
         const checkbox = this.getStudentCheckbox(studentName);
-        await checkbox.check();
+        await checkbox.check({ force });
     }
 
     /**

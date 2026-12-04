@@ -75,7 +75,8 @@ test.describe('Admin - Assign Course Modal', () => {
         await modal.searchStudents('Santiago contact');
 
         // 15. Select the user without license (Santiago contact 1)
-        await modal.selectStudent('Santiago contact 1');
+        // force: true because the checkbox is disabled for unlicensed users
+        await modal.selectStudent('Santiago contact 1', { force: true });
 
         // 16. Click Assign Course button in modal
         await modal.clickAssignCourse();
