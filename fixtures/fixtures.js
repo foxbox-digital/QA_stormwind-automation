@@ -70,7 +70,7 @@ const test = base.extend({
         await page.goto(URLS.LOGIN);
         await loginPage.login(users.student.email, users.student.password);
         // Wait for the full post-login redirect chain to settle on My Classroom.
-        await page.waitForURL(/\/my_classroom\//, { timeout: 30000 });
+        await page.waitForURL(/\/my_classroom\//, { timeout: 30000, waitUntil: 'domcontentloaded' });
         await use(page);
     },
 
