@@ -24,14 +24,14 @@ class AdminDashboardPage extends BasePage {
         this.licensesHeading = page.getByRole('heading', { name: 'Licenses' });
         this.licensesCard = page.locator('.card-licenses');
 
-        // Labels (metadata only - not values)
-        this.totalLicensesLabel = page.getByText('Total Licenses');
-        this.availableLicensesLabel = page.getByText('Available Licenses', { exact: true });
-        this.studentsAssignedLabel = page.getByText('Students Assigned', { exact: true });
+        // Labels scoped to their stat cells to avoid matching hidden modal text
+        this.totalLicensesLabel = page.locator('.total-licenses .label');
+        this.availableLicensesLabel = page.locator('.available-licenses .label');
+        this.studentsAssignedLabel = page.locator('.assigned-licenses .label');
 
-        // Receive Licenses Report button
-        // <button class="btn btn-success ... btn-admin" data-target="#manager-export-license-modal">
-        this.receiveLicensesReportBtn = page.locator('button[data-target="#manager-export-license-modal"]');
+        // Licenses Overview button (renamed from "Receive Licenses Report" in Dec 2026 Drupal update)
+        // <button data-sw-licenses-overview-open="">Licenses Overview</button>
+        this.receiveLicensesReportBtn = page.getByRole('button', { name: 'Licenses Overview' });
 
         // ========== TEAM ACTIVITY SECTION ==========
         this.teamActivityHeading = page.getByRole('heading', { name: 'Team Activity' });

@@ -23,23 +23,23 @@ class AdminNavigationPage extends BasePage {
         this.profileIcon = page.locator('.profile-icon, .user-avatar, [class*="profile"]').first();
 
         // Admin Sub-navigation (secondary nav bar)
-        // Container: <div id="admin-shortcuts">
-        this.adminSubNav = page.locator('#admin-shortcuts');
+        // Container: <ul class="sw-page-tabs__list"> (replaced #admin-shortcuts in Dec 2026 Drupal update)
+        this.adminSubNav = page.locator('.sw-page-tabs__list');
 
-        // Dashboard: <a href="/team/19126/reporting/..."><span>Dashboard</span><i class="far fa-chart-pie-alt"></i></a>
+        // Dashboard: <a href="/team/19126/reporting/..."><span class="sw-page-tabs__label">Dashboard</span></a>
         this.dashboardTab = this.adminSubNav.locator('a').filter({ hasText: 'Dashboard' });
 
-        // Skills Assessments Data: <a href="/team/19126/skills-assessment/..."><span>Skills Assessments Data</span></a>
-        this.skillsAssessmentsDataTab = this.adminSubNav.locator('a').filter({ hasText: 'Skills Assessments Data' });
+        // Skills Assessments Board: renamed from "Skills Assessments Data" in Dec 2026 Drupal update
+        this.skillsAssessmentsDataTab = this.adminSubNav.locator('a').filter({ hasText: 'Skills Assessments Board' });
 
-        // Due Dates: <a href="/team/19126/due-date/..."><span>Due Dates</span></a>
-        this.dueDatesTab = this.adminSubNav.locator('a').filter({ hasText: 'Due Dates' });
+        // Due dates: <a href="/team/19126/due-date/..."><span class="sw-page-tabs__label">Due dates</span></a>
+        this.dueDatesTab = this.adminSubNav.locator('a').filter({ hasText: 'Due dates' });
 
-        // Add Users: <a href="/setup/team/.../invitations..."><span>Add Users</span></a>
-        this.addUsersTab = this.adminSubNav.locator('a').filter({ hasText: 'Add Users' });
+        // Manage Users: renamed from "Add Users", new URL /team/.../manage-users/... (Dec 2026 Drupal update)
+        this.addUsersTab = this.adminSubNav.locator('a').filter({ hasText: 'Manage Users' });
 
-        // Manage Learning Paths: <a href="/team/learning-path"><span>Manage Learning Paths</span></a>
-        this.manageLearningPathsTab = this.adminSubNav.locator('a').filter({ hasText: 'Manage Learning Paths' });
+        // Learning Paths Board: renamed from "Manage Learning Paths" in Dec 2026 Drupal update
+        this.manageLearningPathsTab = this.adminSubNav.locator('a').filter({ hasText: 'Learning Paths Board' });
     }
 
     // Main navigation methods

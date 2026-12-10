@@ -32,9 +32,9 @@ test.describe('Admin - Navigation Tests', () => {
         await adminNavigation.navigateToDueDates();
         expect(adminPage.url()).toContain('/due-date/');
 
-        // STEP 6: Navigate to Add Users tab and verify URL
+        // STEP 6: Navigate to Manage Users tab and verify URL
         await adminNavigation.navigateToAddUsers();
-        expect(adminPage.url()).toContain('/invitations');
+        expect(adminPage.url()).toContain('/manage-users');
 
         // STEP 7: Navigate to Manage Learning Paths tab and verify URL
         await adminNavigation.navigateToManageLearningPaths();

@@ -3,7 +3,7 @@ const { test, expect } = require('../../fixtures/fixtures');
 /**
  * Admin - Add Users Page Tests
  * Tests the Add Users page metadata (labels, inputs, buttons)
- * URL: /setup/team/{userId}/invitations?group={groupId}
+ * URL: /team/{teamId}/manage-users/{userId}/add?group={groupId}
  * Note: Does NOT validate numeric values (license counts) as they vary
  */
 test.describe('Admin - Add Users Page', () => {

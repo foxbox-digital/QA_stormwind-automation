@@ -4,7 +4,8 @@ const StudentFooterPage = require('../student/student-footer.page');
 
 /**
  * AdminAddUsersPage - Add Users page for managers
- * URL: /setup/team/{userId}/invitations?group={groupId}
+ * URL: /team/{teamId}/manage-users/{userId}/add?group={groupId}
+ * (Dec 2026 Drupal update changed URL from /setup/team/{userId}/invitations?group={groupId})
  */
 class AdminAddUsersPage extends BasePage {
     constructor(page) {
@@ -17,30 +18,23 @@ class AdminAddUsersPage extends BasePage {
         // Page title
         this.pageTitle = page.getByRole('heading', { name: 'Add Users' });
 
-        // Description text
-        this.groupDescriptionText = page.getByText(/You are adding new users to the group named/);
-        this.licensesAvailableText = page.getByText(/licenses available/);
-        this.additionalUsersPrompt = page.getByText('Do you need access for additional users?');
-        this.additionalUsersLink = page.getByRole('link', { name: /Click here/i });
+        // Description / license info area (Dec 2026 redesign — no group description text, license info in buttons)
+        this.licensesAvailableText = page.getByRole('button', { name: /Available Licenses/i });
+        this.needMoreLicensesBtn = page.getByRole('button', { name: 'Need more licenses?' });
 
         // ========== USER INPUT FORM ==========
-        // <input placeholder="First Name" id="edit-user-form-group-0-first-name">
-        this.firstNameInput = page.getByPlaceholder('First Name');
-        this.lastNameInput = page.getByPlaceholder('Last Name');
-        this.emailInput = page.getByPlaceholder('Email');
-        this.licenseDropdown = page.locator('select').filter({ has: page.locator('option') }).first();
+        // Placeholders updated in Dec 2026 redesign
+        this.firstNameInput = page.getByPlaceholder('First name').first();
+        this.lastNameInput = page.getByPlaceholder('Last Name').first();
+        this.emailInput = page.getByPlaceholder('name@company.com').first();
 
-        // Add row link
-        this.addRowLink = page.getByText('Add row');
+        // Add Row button (was a link "Add row" before Dec 2026 redesign)
+        this.addRowLink = page.getByRole('button', { name: 'Add Row' });
 
         // ========== ACTION BUTTONS ==========
-        // CANCEL link (actually an <a> tag)
-        // <a href="/home" class="btn btn-outline-secondary-action mb-3 mr-3" id="edit-actions-cancel">
-        this.cancelBtn = page.locator('#edit-actions-cancel');
-
-        // SAVE button
-        // <input class="btn btn-primary..." id="edit-actions-submit" value="Save">
-        this.saveBtn = page.locator('#edit-actions-submit');
+        // Cancel is an <a> and Save is a <button>, both inside .sw-add-users__actions (Dec 2026 redesign)
+        this.cancelBtn = page.locator('.sw-add-users__actions').getByRole('link', { name: 'Cancel' });
+        this.saveBtn = page.locator('.sw-add-users__actions').getByRole('button', { name: 'Save' });
 
     }
 
@@ -48,7 +42,7 @@ class AdminAddUsersPage extends BasePage {
      * Navigate to Add Users page
      */
     async goto() {
-        await this.page.goto('/setup/team/145164/invitations?group=19126');
+        await this.page.goto('/team/19126/manage-users/145164/add?group=19126');
         await this.page.waitForLoadState('domcontentloaded');
     }
 
@@ -58,7 +52,7 @@ class AdminAddUsersPage extends BasePage {
      */
     async isOnCorrectURL() {
         const url = this.page.url();
-        return url.includes('/invitations');
+        return url.includes('/manage-users/');
     }
 
     // --- Assertions ---
@@ -85,11 +79,11 @@ class AdminAddUsersPage extends BasePage {
     }
 
     /**
-     * Assert page description is visible
+     * Assert license info area is visible
      */
     async expectDescriptionVisible() {
-        await this.expectVisible(this.groupDescriptionText);
         await this.expectVisible(this.licensesAvailableText);
+        await this.expectVisible(this.needMoreLicensesBtn);
     }
 
     /**
@@ -108,14 +102,6 @@ class AdminAddUsersPage extends BasePage {
     async expectActionButtonsVisible() {
         await this.expectVisible(this.cancelBtn);
         await this.expectVisible(this.saveBtn);
-    }
-
-    /**
-     * Assert the additional-user information and request link are visible
-     */
-    async expectAdditionalUsersSectionVisible() {
-        await this.expectVisible(this.additionalUsersPrompt);
-        await this.expectVisible(this.additionalUsersLink);
     }
 
     /**
