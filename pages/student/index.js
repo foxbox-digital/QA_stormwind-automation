@@ -19,6 +19,7 @@ const StudentContactSupportModalPage = require('./student-contact-support-modal.
 const StudentSendIdeasPage = require('./student-send-ideas.page');
 const StudentCourseCategoryTabsPage = require('./student-course-category-tabs.page');
 const StudentProfilePage = require('./student-profile.page');
+const StudentLessonPlayerPage = require('./student-lesson-player.page');
 
 module.exports = {
     // Shared components
@@ -42,5 +43,6 @@ module.exports = {
     StudentContactSupportModalPage,
     StudentSendIdeasPage,
     StudentCourseCategoryTabsPage,
-    StudentProfilePage
+    StudentProfilePage,
+    StudentLessonPlayerPage
 };
