@@ -208,8 +208,10 @@ class AdminDashboardPage extends BasePage {
     }
 
     async clickFirstStudentLink() {
-        await this.firstStudentLink.click();
-        await this.page.waitForLoadState('domcontentloaded');
+        await Promise.all([
+            this.page.waitForURL(/\/team\/\d+\/student\/\d+/),
+            this.firstStudentLink.click(),
+        ]);
     }
 
     /**

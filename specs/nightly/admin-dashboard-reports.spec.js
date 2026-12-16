@@ -43,13 +43,13 @@ test.describe('Admin - Dashboard Student Table Navigation', () => {
         // STEP 1: Navigate to Dashboard
         await adminDashboard.goto();
 
-        // STEP 2: Confirm student table is visible
-        await adminDashboard.expectStudentTableVisible();
+        // STEP 2: Confirm the student search input is present
+        await adminDashboard.expectTeamActivitySectionVisible();
 
-        // STEP 3: Get the first student link href to verify it targets a student detail page
-        // Trigger the student list by searching for a known name first
+        // STEP 3: Trigger the student list by searching for a known name
         await adminDashboard.studentSearchInput.fill('Rodrigo Test');
-        await adminDashboard.page.waitForTimeout(1000);
+        // Student table only populates after a search; wait for first link to render
+        await adminDashboard.firstStudentLink.waitFor({ state: 'visible' });
 
         // STEP 4: Validate a student link is present and targets /team/{id}/student/{id}
         const href = await adminDashboard.getFirstStudentLinkHref();

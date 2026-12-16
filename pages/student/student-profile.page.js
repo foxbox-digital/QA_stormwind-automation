@@ -43,7 +43,8 @@ class StudentProfilePage extends BasePage {
         this.confirmPasswordInput = page.locator('#edit-pass-pass2');
 
         // ── Activity ─────────────────────────────────────────────────────
-        this.activityList = page.locator('.view-user-activity, [class*=activity], .views-row').first();
+        // The activity table lives inside div.student-activity--profile; first table is courses
+        this.activityList = page.locator('.student-activity--profile table').first();
     }
 
     // ── Navigation helpers ───────────────────────────────────────────────
