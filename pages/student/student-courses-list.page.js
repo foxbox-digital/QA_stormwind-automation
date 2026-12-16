@@ -53,6 +53,22 @@ class StudentCoursesListPage extends BasePage {
         this.filterCertificationBased = page.locator('button, div').filter({ hasText: 'Certification-Based' }).first();
         this.filterTopic = page.locator('button, div').filter({ hasText: 'Topic' }).first();
 
+        // ── Filter sidebar checkboxes ──────────────────────────────────
+        // The filter sidebar on /courses/{id} uses JS-rendered checkboxes.
+        // Each filter group is a fieldset or collapsible section.
+        this.filterBeginnerCheckbox = page.locator('input[type=checkbox]').filter({ has: page.locator('xpath=following-sibling::*[contains(text(),"Beginner")]') }).or(
+            page.locator('label').filter({ hasText: /^Beginner$/ }).locator('input')
+        ).or(
+            page.locator('input[id*=beginner i], input[value*=beginner i]')
+        ).first();
+        // Label-based approach used at runtime since the filter renders as label+checkbox pairs
+        this.filterLabelBeginner = page.locator('.views-widget label, [class*=filter] label').filter({ hasText: /^Beginner$/ }).first();
+        this.filterLabelIntermediate = page.locator('.views-widget label, [class*=filter] label').filter({ hasText: /^Intermediate$/ }).first();
+        this.filterLabelAdvanced = page.locator('.views-widget label, [class*=filter] label').filter({ hasText: /^Advanced$/ }).first();
+
+        // "Applied filters" / active state indicator
+        this.activeFiltersContainer = page.locator('[class*=active-filter], [class*=applied-filter], .bef-checkboxes').first();
+
         // Exclude condensed cards — those live in a hidden featured_courses section in Drupal 11
         this.courseCards = page.locator('.course-card:not(.course-card--condensed)');
         this.courseCardTitles = page.locator('.course-card__title');
@@ -184,6 +200,29 @@ class StudentCoursesListPage extends BasePage {
         await firstBtn.click();
         await this.courseModal.waitFor({ state: 'visible', timeout: 10000 });
         return title.trim();
+    }
+
+    // ── Filter sidebar actions ────────────────────────────────────────
+
+    // REUSE_METHOD: clickDifficultyFilterLabel
+    async clickDifficultyFilterLabel(level) {
+        // Filter categories render with height:0px and overflow:hidden; innerText is empty
+        // for clipped labels so Playwright's hasText filter fails. Use evaluate to click by
+        // textContent (which ignores CSS rendering) instead.
+        await this.page.evaluate((targetLevel) => {
+            const label = [...document.querySelectorAll('label.custom-control-label')]
+                .find(e => e.textContent.trim().toLowerCase() === targetLevel.toLowerCase());
+            if (label) label.click();
+        }, level);
+        // Drupal Views facets filter via AJAX — no full page navigation fires
+        await this.page.waitForTimeout(2000);
+    }
+
+    async getAppliedFilterLabels() {
+        const labels = await this.page.locator('[class*=active-filter] span, [class*=applied] span, .bef-checkboxes input:checked').evaluateAll(
+            els => els.map(e => e.textContent?.trim() || e.getAttribute('value') || '').filter(Boolean)
+        );
+        return labels;
     }
 
     /**

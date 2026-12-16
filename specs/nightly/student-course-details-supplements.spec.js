@@ -2,7 +2,8 @@ const { test, expect } = require('../../fixtures/fixtures');
 
 /**
  * Student - Course Details with Supplements Tests
- * Tests the Python Foundations course page with supplements section
+ * Tests the Python Foundations course page with supplements section,
+ * the VIEW PREVIEW modal, and the Storm AI Tutor button.
  * URL: /stormwind-developer/python/python-foundations
  */
 test.describe('Student - Course Details with Supplements', () => {
@@ -79,6 +80,40 @@ test.describe('Student - Course Details with Supplements', () => {
 
         // 19. Validate footer links
         await studentCourseDetailsSupplements.expectAllFooterLinksVisible();
+    });
+
+    test('should open VIEW PREVIEW modal and close it', async ({ studentCourseDetailsSupplements }) => {
+        // STEP 1: Navigate to Python Foundations course page
+        await studentCourseDetailsSupplements.goto();
+
+        // STEP 2: Validate VIEW PREVIEW button is visible
+        await studentCourseDetailsSupplements.expectViewPreviewBtnVisible();
+
+        // STEP 3: Click the VIEW PREVIEW button (href="#" triggers in-page modal)
+        await studentCourseDetailsSupplements.clickViewPreview();
+
+        // STEP 4: Validate the preview modal is now visible
+        await studentCourseDetailsSupplements.expectPreviewModalVisible();
+
+        // STEP 5: Close the modal
+        await studentCourseDetailsSupplements.closePreviewModal();
+
+        // STEP 6: Validate modal is no longer visible
+        await studentCourseDetailsSupplements.expectPreviewModalHidden();
+    });
+
+    test('should open Storm AI Tutor widget on button click', async ({ studentCourseDetailsSupplements }) => {
+        // STEP 1: Navigate to Python Foundations
+        await studentCourseDetailsSupplements.goto();
+
+        // STEP 2: Validate Storm AI Tutor button is visible
+        await studentCourseDetailsSupplements.expectStormAITutorBtnVisible();
+
+        // STEP 3: Click the Storm AI Tutor button
+        await studentCourseDetailsSupplements.clickStormAITutor();
+
+        // STEP 4: Validate the tutor widget loaded (at least 1 iframe injected)
+        await studentCourseDetailsSupplements.expectStormAIIframeLoaded();
     });
 
 });

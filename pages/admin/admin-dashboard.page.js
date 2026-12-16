@@ -64,13 +64,35 @@ class AdminDashboardPage extends BasePage {
         // + Add User button in Student Info section (scoped to avoid matching sub-nav Add Users link)
         this.addUserBtn = page.locator('a.btn-add-user');
 
-        // Student table
-        this.studentTable = page.locator('table').first();
         this.studentTableHeaders = page.locator('th');
 
         // Pagination
         this.paginationNext = page.getByRole('link', { name: 'Next' });
         this.paginationLast = page.getByRole('link', { name: 'Last' });
+
+        // ========== ACTIVITY REPORT MODAL ==========
+        // Modal id: manager-export-activity-modal; triggered by receiveActivityReportBtn.
+        this.activityReportModal = page.locator('#manager-export-activity-modal');
+        // Date range: inputs are inside a collapsed dropdown — assert the visible toggle button
+        this.activityReportDateRangeToggle = page.locator('#manager-export-activity-modal #dateRangeToggle');
+        // Student selector: Bootstrap Multiselect replaces native select; target the visible toggle
+        this.activityReportStudentMultiselect = page.locator('#manager-export-activity-modal button.multiselect.dropdown-toggle');
+        // Confirm sends the report; Close/Cancel dismisses without sending
+        this.activityReportConfirmBtn = page.locator('#btn-export-activity');
+        this.activityReportCloseBtn = page.locator('#manager-export-activity-modal button.close');
+        // Keep old name as alias for backwards compatibility
+        this.activityReportStudentSelect = this.activityReportStudentMultiselect;
+
+        // ========== STUDENT TABLE SORTING ==========
+        // Three sortable column headers detected in live DOM
+        this.sortableHeaders = page.locator('table th button, table th a[href*=sort]');
+
+        // Student table (class "table", not "sw-table" which is hidden)
+        // After a search, this table is populated with results.
+        this.studentTable = page.locator('table.table').first();
+
+        // Student name link — scoped to visible table
+        this.firstStudentLink = page.locator('table.table tbody tr td a').first();
     }
 
     /**
@@ -151,6 +173,43 @@ class AdminDashboardPage extends BasePage {
      */
     async expectAllFooterLinksVisible() {
         await this.footer.expectAllFooterLinksVisible();
+    }
+
+    // ── Activity Report Modal ─────────────────────────────────────────
+
+    async clickReceiveActivityReport() {
+        await this.receiveActivityReportBtn.click();
+        await this.page.waitForTimeout(1500);
+    }
+
+    async expectActivityReportModalVisible() {
+        await this.expectVisible(this.activityReportModal);
+        await this.expectVisible(this.activityReportDateRangeToggle);
+        await this.expectVisible(this.activityReportCloseBtn);
+    }
+
+    async expectActivityReportStudentSelectVisible() {
+        await this.expectVisible(this.activityReportStudentMultiselect);
+    }
+
+    async closeActivityReportModal() {
+        await this.activityReportCloseBtn.click();
+        await this.page.waitForTimeout(500);
+    }
+
+    // ── Student Table ────────────────────────────────────────────────────
+
+    async expectStudentTableVisible() {
+        await this.expectVisible(this.studentTable);
+    }
+
+    async getFirstStudentLinkHref() {
+        return this.firstStudentLink.getAttribute('href');
+    }
+
+    async clickFirstStudentLink() {
+        await this.firstStudentLink.click();
+        await this.page.waitForLoadState('domcontentloaded');
     }
 
     /**

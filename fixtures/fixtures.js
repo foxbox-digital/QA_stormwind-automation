@@ -18,6 +18,7 @@ const {
     AdminManageLearningPathsPage,
     AdminCreateLearningPathPage,
     AdminCourseCategoryTabsPage,
+    AdminStudentDetailPage,
 } = require('../pages/admin');
 
 // Page Objects - Student (from student directory)
@@ -39,7 +40,8 @@ const {
     StudentLiveScheduleModalPage,
     StudentContactSupportModalPage,
     StudentSendIdeasPage,
-    StudentCourseCategoryTabsPage
+    StudentCourseCategoryTabsPage,
+    StudentProfilePage,
 } = require('../pages/student');
 
 /**
@@ -225,7 +227,17 @@ const test = base.extend({
     adminCategoryTabs: async ({ adminPage }, use) => {
         const categoryTabsPage = new AdminCourseCategoryTabsPage(adminPage);
         await use(categoryTabsPage);
-    }
+    },
+
+    studentProfile: async ({ studentPage }, use) => {
+        const profilePage = new StudentProfilePage(studentPage);
+        await use(profilePage);
+    },
+
+    adminStudentDetail: async ({ adminPage }, use) => {
+        const studentDetailPage = new AdminStudentDetailPage(adminPage);
+        await use(studentDetailPage);
+    },
 });
 
 module.exports = { test, expect, users, URLS };
