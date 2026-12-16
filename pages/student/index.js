@@ -18,6 +18,7 @@ const StudentLiveScheduleModalPage = require('./student-live-schedule-modal.page
 const StudentContactSupportModalPage = require('./student-contact-support-modal.page');
 const StudentSendIdeasPage = require('./student-send-ideas.page');
 const StudentCourseCategoryTabsPage = require('./student-course-category-tabs.page');
+const StudentProfilePage = require('./student-profile.page');
 
 module.exports = {
     // Shared components
@@ -40,5 +41,6 @@ module.exports = {
     StudentLiveScheduleModalPage,
     StudentContactSupportModalPage,
     StudentSendIdeasPage,
-    StudentCourseCategoryTabsPage
+    StudentCourseCategoryTabsPage,
+    StudentProfilePage
 };

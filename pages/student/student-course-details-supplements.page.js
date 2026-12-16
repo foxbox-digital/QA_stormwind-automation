@@ -42,6 +42,10 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
         this.classSlidesLink = this.supplementsContainer.locator('li.list-group-item').filter({ hasText: 'Class Slides' });
         this.codeSamplesLink = this.supplementsContainer.locator('li.list-group-item').filter({ hasText: 'Python Foundations Code Samples' });
 
+        // VIEW PREVIEW: clicking the link opens a Wistia popover overlay
+        // The overlay div becomes visible after the click
+        this.previewModal = page.locator('.wistia_popover_overlay');
+
         // Overview section
         this.overviewHeading = page.getByRole('heading', { name: 'Overview' });
 
@@ -129,6 +133,41 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
      */
     async expectViewPreviewBtnVisible() {
         await this.expectVisible(this.viewPreviewBtn);
+    }
+
+    // REUSE_METHOD: clickViewPreview
+    async clickViewPreview() {
+        await this.viewPreviewBtn.click();
+        // Wistia overlay transition takes ~1-2s to inject into DOM
+        await this.page.waitForTimeout(2000);
+    }
+
+    async expectPreviewModalVisible() {
+        await this.expectVisible(this.previewModal);
+    }
+
+    async expectPreviewModalHidden() {
+        await this.expectHidden(this.previewModal);
+    }
+
+    async closePreviewModal() {
+        // Wistia overlay closes on Escape key
+        await this.page.keyboard.press('Escape');
+        await this.page.waitForTimeout(500);
+    }
+
+    // REUSE_METHOD: clickStormAITutor
+    async clickStormAITutor() {
+        await this.stormAITutorBtn.click();
+        await this.page.waitForTimeout(1500);
+    }
+
+    async expectStormAIIframeLoaded() {
+        // Clicking the AI Tutor button loads 2 iframes (confirmed in live exploration)
+        const iframeCount = await this.page.locator('iframe').count();
+        if (iframeCount < 1) {
+            throw new Error(`Expected at least 1 iframe after clicking Storm AI Tutor but found ${iframeCount}`);
+        }
     }
 
     /**

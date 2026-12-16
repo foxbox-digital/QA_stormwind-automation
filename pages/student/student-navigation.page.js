@@ -32,6 +32,13 @@ class StudentNavigationPage extends BasePage {
         // Global nav search (Drupal Views search API field — id is stable)
         this.navSearchInput = page.locator('#edit-search-api-fulltext');
 
+        // Notifications: bell badge link in the nav + always-visible notification widget block
+        // The widget block (#block-notificationwidgetblock) is always rendered on desktop
+        // (d-none d-lg-block). The badge link toggles a Bootstrap dropdown for mobile.
+        this.notificationsBadgeLink = page.locator('a[href="#notifications-panel"]').first();
+        this.notificationsWidget = page.locator('#block-notificationwidgetblock');
+        this.notificationItems = page.locator('#block-notificationwidgetblock li');
+
         // Sidebar links (right side)
         this.sidebarWebinars = page.getByRole('link', { name: ' Webinars' }).first();
         this.sidebarNewsletter = page.getByRole('link', { name: ' Newsletter' }).first();
@@ -114,6 +121,14 @@ class StudentNavigationPage extends BasePage {
 
     async expectNavSearchVisible() {
         await this.expectVisible(this.navSearchInput);
+    }
+
+    async expectNotificationsBadgeVisible() {
+        await this.expectVisible(this.notificationsBadgeLink);
+    }
+
+    async expectNotificationsWidgetVisible() {
+        await this.expectVisible(this.notificationsWidget);
     }
 
     // Assertions - Main navigation

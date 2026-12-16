@@ -87,4 +87,46 @@ test.describe('Student - Navigation Tests', () => {
             ).toBeVisible();
         }
     });
+
+    test('should show no-results state when searching for a term that matches nothing', async ({ studentNavigation, studentPage }) => {
+        // STEP 1: Navigate to Courses (search box lives in the nav on this page)
+        await studentNavigation.navigateToCourses();
+
+        // STEP 2: Search for gibberish that won't match any course
+        await studentNavigation.searchCourses('zzzqqxnotarealcourse123');
+
+        // STEP 3: Either a no-results message is visible OR there are 0 course cards
+        const noResultsMsg = studentPage.getByText(/no results|no courses|nothing found|couldn.t find|0 result/i).first();
+        const hasMessage = await noResultsMsg.isVisible().catch(() => false);
+        const cardCount = await studentPage.locator('[class*="course-card"], article').count();
+        expect(hasMessage || cardCount === 0).toBeTruthy();
+    });
+
+    test('should redirect to login after logout when visiting a protected route', async ({ studentNavigation, studentPage }) => {
+        // STEP 1: Log out using direct navigation (most reliable method)
+        await studentNavigation.logout();
+
+        // STEP 2: Attempt to visit a protected page
+        await studentPage.goto('/topics');
+        await studentPage.waitForLoadState('domcontentloaded');
+
+        // STEP 3: Redirected to login (URL contains /user) OR login form is visible
+        const url = studentPage.url();
+        const loginFormVisible = await studentPage.locator('#email-only').isVisible().catch(() => false);
+        expect(url.includes('/user') || loginFormVisible).toBeTruthy();
+    });
+
+    test('should maintain session after a full page reload', async ({ studentNavigation, studentPage }) => {
+        // STEP 1: Navigate to Courses (a stable authenticated page)
+        await studentNavigation.navigateToCourses();
+
+        // STEP 2: Reload the page
+        await studentPage.reload();
+        await studentPage.waitForLoadState('domcontentloaded');
+
+        // STEP 3: Session persists — URL is NOT the login page
+        expect(studentPage.url()).not.toContain('/user/login');
+        // And the main nav is still present (authenticated layout)
+        await studentNavigation.expectMainNavVisible();
+    });
 });
