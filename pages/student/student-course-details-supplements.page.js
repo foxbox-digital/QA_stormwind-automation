@@ -72,10 +72,12 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
         await this.goto();
         if (await this.addToClassroomBtn.isVisible().catch(() => false)) return;
 
-        // Mechanism 1: named "Remove from Classroom" button
+        // Mechanism 1: named "Remove from Classroom" button.
+        // Reload after clicking — the button swap doesn't happen via AJAX (known Drupal behavior).
         if (await this.removeFromClassroomBtn.isVisible().catch(() => false)) {
             await this.removeFromClassroomBtn.click();
-            await this.addToClassroomBtn.waitFor({ state: 'visible', timeout: 10000 });
+            await this.goto();
+            await this.addToClassroomBtn.waitFor({ state: 'visible', timeout: 5000 });
             return;
         }
 
