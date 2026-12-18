@@ -102,6 +102,22 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
     }
 
     /**
+     * Ensure the student is enrolled in Python Foundations.
+     * Counterpart to unenrollIfEnrolled() — call this in beforeEach for specs that
+     * require enrollment (e.g. lesson player feedback widget is inactive when unenrolled).
+     */
+    async enrollIfNeeded() {
+        await this.goto();
+        if (await this.addToClassroomBtn.isVisible().catch(() => false)) {
+            await this.addToClassroomBtn.click();
+            // The flag module AJAX can be slow; use a fixed wait then reload to
+            // confirm server-side state rather than waiting on the AJAX button swap.
+            await this.page.waitForTimeout(4000);
+            await this.goto();
+        }
+    }
+
+    /**
      * Check if on correct URL
      */
     async isOnCorrectURL() {

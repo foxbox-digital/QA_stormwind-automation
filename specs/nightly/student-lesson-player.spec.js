@@ -17,6 +17,12 @@ const { test, expect } = require('../../fixtures/fixtures');
  */
 test.describe('Student - Lesson Player', () => {
 
+    test.beforeEach(async ({ studentCourseDetailsSupplements }) => {
+        // The supplements spec unenrolls the student from Python Foundations;
+        // the lesson feedback widget is inactive for unenrolled students.
+        await studentCourseDetailsSupplements.enrollIfNeeded();
+    });
+
     test('should load lesson page with correct title and breadcrumb', async ({ studentLessonPlayer }) => {
         // STEP 1: Navigate to Python Foundations intro lesson
         await studentLessonPlayer.goto();
