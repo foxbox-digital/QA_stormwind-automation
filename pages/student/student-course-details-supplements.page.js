@@ -77,7 +77,7 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
         if (await this.removeFromClassroomBtn.isVisible().catch(() => false)) {
             await this.removeFromClassroomBtn.click();
             await this.goto();
-            await this.addToClassroomBtn.waitFor({ state: 'visible', timeout: 5000 });
+            await this.addToClassroomBtn.waitFor({ state: 'visible', timeout: 10000 });
             return;
         }
 
@@ -205,8 +205,8 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
     async expectStormAIIframeLoaded() {
         // Clicking the AI Tutor button loads 2 iframes (confirmed in live exploration)
         const iframeCount = await this.page.locator('iframe').count();
-        if (iframeCount < 1) {
-            throw new Error(`Expected at least 1 iframe after clicking Storm AI Tutor but found ${iframeCount}`);
+        if (iframeCount < 2) {
+            throw new Error(`Expected at least 2 iframes after clicking Storm AI Tutor but found ${iframeCount}`);
         }
     }
 

@@ -212,7 +212,8 @@ class StudentCoursesListPage extends BasePage {
         await this.page.evaluate((targetLevel) => {
             const label = [...document.querySelectorAll('label.custom-control-label')]
                 .find(e => e.textContent.trim().toLowerCase() === targetLevel.toLowerCase());
-            if (label) label.click();
+            if (!label) throw new Error(`Difficulty filter label "${targetLevel}" not found`);
+            label.click();
         }, level);
         // Drupal Views facets filter via AJAX — no full page navigation fires
         await this.page.waitForTimeout(2000);

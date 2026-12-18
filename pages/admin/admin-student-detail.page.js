@@ -21,9 +21,11 @@ class AdminStudentDetailPage extends BasePage {
         // Student name in page-level heading
         this.studentNameHeading = page.locator('h1.page-title');
 
-        // Admin sub-nav tabs (navigate within team context)
-        this.tabDueDates = page.locator('a.sw-page-tabs__link').filter({ hasText: 'Due dates' });
-        this.tabSkillsAssessments = page.locator('a.sw-page-tabs__link').filter({ hasText: 'Skills Assessments Board' });
+        // Admin sub-nav tabs (navigate within team context).
+        // Scoped to the sub-nav container to avoid matching any same-class links in the main nav.
+        this.subNav = page.locator('nav.sw-page-tabs, .sw-page-tabs').first();
+        this.tabDueDates = this.subNav.locator('a.sw-page-tabs__link').filter({ hasText: 'Due dates' });
+        this.tabSkillsAssessments = this.subNav.locator('a.sw-page-tabs__link').filter({ hasText: 'Skills Assessments Board' });
 
         // In-page engagement tabs (anchor links — stay on same student detail URL)
         this.tabCourseEngagement = page.locator('a.nav-link').filter({ hasText: 'Course Engagement' });

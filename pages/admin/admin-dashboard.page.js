@@ -80,8 +80,6 @@ class AdminDashboardPage extends BasePage {
         // Confirm sends the report; Close/Cancel dismisses without sending
         this.activityReportConfirmBtn = page.locator('#btn-export-activity');
         this.activityReportCloseBtn = page.locator('#manager-export-activity-modal button.close');
-        // Keep old name as alias for backwards compatibility
-        this.activityReportStudentSelect = this.activityReportStudentMultiselect;
 
         // ========== STUDENT TABLE SORTING ==========
         // Three sortable column headers detected in live DOM

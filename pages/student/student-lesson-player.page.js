@@ -1,3 +1,4 @@
+const { expect } = require('@playwright/test');
 const BasePage = require('../base.page');
 const StudentNavigationPage = require('./student-navigation.page');
 
@@ -64,7 +65,7 @@ class StudentLessonPlayerPage extends BasePage {
         this.supplementsSection = page.locator('.course-supplements');
         this.supplementLinks = page.locator('.course-supplements ul.list-group li.list-group-item a[rel="nofollow"]');
         this.supplementsCounter = page.locator('.supplements-counter');
-        this.stormAIButton = page.locator('a#stormAIButton');
+        this.stormAIButton = page.locator('#stormAIButton');
     }
 
     // ── Navigation helpers ───────────────────────────────────────────────
@@ -98,8 +99,11 @@ class StudentLessonPlayerPage extends BasePage {
         return this.lessonTitle.textContent();
     }
 
-    // Returns the video duration in seconds from aria-valuemax on the seek slider
+    // Returns the video duration in seconds from aria-valuemax on the seek slider.
+    // Waits for the attribute to be populated — Wistia sets it after manifest load,
+    // which can lag behind settingsButton visibility on slow connections.
     async getVideoDuration() {
+        await expect(this.seekBar).toHaveAttribute('aria-valuemax', /\d+/, { timeout: 10000 });
         const max = await this.seekBar.getAttribute('aria-valuemax');
         return parseInt(max, 10);
     }
