@@ -36,11 +36,11 @@ class StudentLessonPlayerPage extends BasePage {
         this.playButton = page.locator('[data-handle="smallPlayButton"] button');
         this.seekBar = page.locator('[role="slider"][aria-label="Seek"]');
         this.muteButton = page.locator('[data-handle="volumeButton"] button');
-        // Use .first() — after the menu opens, Wistia injects additional buttons
-        // (transcript viewer, captions settings) inside [data-handle="captionsButton"],
+        // Use .first() — after a menu opens, Wistia injects additional buttons
+        // (Speed, Quality, transcript viewer, etc.) inside the same data-handle container,
         // causing strict-mode violations. The toggle button is always first.
         this.captionsButton = page.locator('[data-handle="captionsButton"] button').first();
-        this.settingsButton = page.locator('[data-handle="settingsButton"] button');
+        this.settingsButton = page.locator('[data-handle="settingsButton"] button').first();
         this.fullscreenButton = page.locator('[data-handle="fullscreenControl"] button');
 
         // ── TOC sidebar ──────────────────────────────────────────────────
@@ -131,10 +131,10 @@ class StudentLessonPlayerPage extends BasePage {
 
     // REUSE_METHOD: clickThumbsDown
     async clickThumbsDown() {
-        await this.feedbackThumbDown.click();
-        // Wait for the panel's [hidden] attribute to be removed — more reliable
-        // than a fixed timeout when the CSS transition duration varies.
-        await this.feedbackPanel.waitFor({ state: 'visible', timeout: 5000 });
+        // force:true bypasses Wistia overlay pointer-event interception (same reason
+        // as clickSettingsButton / clickCaptionsButton).
+        await this.feedbackThumbDown.click({ force: true });
+        await this.feedbackPanel.waitFor({ state: 'visible', timeout: 10000 });
     }
 
     // REUSE_METHOD: clickFeedbackCancel

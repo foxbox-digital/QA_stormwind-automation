@@ -47,7 +47,9 @@ test.describe('Admin - Dashboard Student Table Navigation', () => {
         await adminDashboard.expectTeamActivitySectionVisible();
 
         // STEP 3: Trigger the student list by searching for a known name
-        await adminDashboard.studentSearchInput.fill('Rodrigo Test');
+        // pressSequentially fires keyboard events the Drupal AJAX search handler listens on;
+        // fill() sets the DOM value directly and does not trigger the search.
+        await adminDashboard.studentSearchInput.pressSequentially('Santiago', { delay: 50 });
         // Student table only populates after a search; wait for first link to render
         await adminDashboard.firstStudentLink.waitFor({ state: 'visible' });
 
