@@ -12,6 +12,7 @@ test.describe('Student - Course Details with Supplements', () => {
         await studentCourseDetailsSupplements.unenrollIfEnrolled();
     });
 
+
     test('should validate course banner, buttons, supplements section, and Storm AI Tutor', async ({ studentCourseDetailsSupplements }) => {
         // Navigate to Python Foundations course page
         await studentCourseDetailsSupplements.goto();

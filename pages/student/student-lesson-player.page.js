@@ -131,8 +131,9 @@ class StudentLessonPlayerPage extends BasePage {
 
     // REUSE_METHOD: clickThumbsDown
     async clickThumbsDown() {
-        // force:true bypasses Wistia overlay pointer-event interception (same reason
-        // as clickSettingsButton / clickCaptionsButton).
+        // Scroll into view first — the feedback widget is below the fold and force:true
+        // skips the implicit scroll, so the click fires off-screen and the handler never runs.
+        await this.feedbackThumbDown.scrollIntoViewIfNeeded();
         await this.feedbackThumbDown.click({ force: true });
         await this.feedbackPanel.waitFor({ state: 'visible', timeout: 10000 });
     }

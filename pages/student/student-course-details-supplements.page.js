@@ -102,6 +102,29 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
     }
 
     /**
+     * Ensure the student is enrolled in Python Foundations.
+     * Counterpart to unenrollIfEnrolled() — call this in beforeEach for specs that
+     * require enrollment (e.g. lesson player feedback widget is inactive when unenrolled).
+     */
+    async enrollIfNeeded() {
+        await this.goto();
+        if (await this.addToClassroomBtn.isVisible().catch(() => false)) {
+            // The flag module AJAX can be slow on cold sessions; retry up to 3 times
+            // with a reload to confirm server-side state after each attempt.
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                await this.addToClassroomBtn.click();
+                await this.page.waitForTimeout(5000);
+                await this.goto();
+                if (!await this.addToClassroomBtn.isVisible().catch(() => false)) return;
+            }
+            throw new Error(
+                'Python Foundations: failed to enroll student after 3 attempts. ' +
+                'Manually enroll santiago+mobilestudent@foxbox.com via Drupal admin.'
+            );
+        }
+    }
+
+    /**
      * Check if on correct URL
      */
     async isOnCorrectURL() {
