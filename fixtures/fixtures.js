@@ -42,6 +42,7 @@ const {
     StudentSendIdeasPage,
     StudentCourseCategoryTabsPage,
     StudentProfilePage,
+    StudentLessonPlayerPage,
 } = require('../pages/student');
 
 /**
@@ -237,6 +238,11 @@ const test = base.extend({
     adminStudentDetail: async ({ adminPage }, use) => {
         const studentDetailPage = new AdminStudentDetailPage(adminPage);
         await use(studentDetailPage);
+    },
+
+    studentLessonPlayer: async ({ studentPage }, use) => {
+        const lessonPlayerPage = new StudentLessonPlayerPage(studentPage);
+        await use(lessonPlayerPage);
     },
 });
 
