@@ -23,8 +23,10 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
         this.heroDuration = page.locator('.course-hero, .banner').getByText('10 hours');
         this.heroInstructor = page.locator('.course-hero, .banner').getByText('By: Edem Francois');
 
-        // Banner buttons
+        // Banner buttons — enrolled state shows resumeBtn instead of addToClassroomBtn
         this.addToClassroomBtn = page.getByRole('button', { name: /ADD TO CLASSROOM/i });
+        this.resumeBtn = page.getByRole('link', { name: /RESUME/i });
+        this.removeFromClassroomBtn = page.getByRole('button', { name: /Remove from Classroom/i });
         this.viewPreviewBtn = page.locator('a.js-course-preview-link');
 
         // Storm AI Tutor button
@@ -59,6 +61,42 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
     async goto() {
         await this.page.goto('/stormwind-developer/python/python-foundations');
         await this.page.waitForLoadState('domcontentloaded');
+    }
+
+    /**
+     * Ensure the student is unenrolled before tests that assert the pre-enrollment UI.
+     * The student test account can drift into enrolled state from prior runs.
+     * Tries three escalating mechanisms before failing with a clear message.
+     */
+    async unenrollIfEnrolled() {
+        await this.goto();
+        if (await this.addToClassroomBtn.isVisible().catch(() => false)) return;
+
+        // Mechanism 1: named "Remove from Classroom" button
+        if (await this.removeFromClassroomBtn.isVisible().catch(() => false)) {
+            await this.removeFromClassroomBtn.click();
+            await this.addToClassroomBtn.waitFor({ state: 'visible', timeout: 10000 });
+            return;
+        }
+
+        // Mechanism 2: scan the DOM for any unenroll/leave href (covers icon-only buttons)
+        const unenrollHref = await this.page.evaluate(() => {
+            const a = [...document.querySelectorAll('a[href]')]
+                .find(el => /unenroll|leave/i.test(el.href));
+            return a ? a.href : null;
+        });
+        if (unenrollHref) {
+            await this.page.goto(unenrollHref);
+            await this.page.waitForLoadState('domcontentloaded');
+            await this.goto();
+            await this.addToClassroomBtn.waitFor({ state: 'visible', timeout: 10000 });
+            return;
+        }
+
+        throw new Error(
+            'Python Foundations: student is enrolled but no unenrollment path was found. ' +
+            'Manually unenroll santiago+mobilestudent@foxbox.com via Drupal admin.'
+        );
     }
 
     /**

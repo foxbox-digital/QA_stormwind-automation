@@ -8,6 +8,10 @@ const { test, expect } = require('../../fixtures/fixtures');
  */
 test.describe('Student - Course Details with Supplements', () => {
 
+    test.beforeEach(async ({ studentCourseDetailsSupplements }) => {
+        await studentCourseDetailsSupplements.unenrollIfEnrolled();
+    });
+
     test('should validate course banner, buttons, supplements section, and Storm AI Tutor', async ({ studentCourseDetailsSupplements }) => {
         // Navigate to Python Foundations course page
         await studentCourseDetailsSupplements.goto();
