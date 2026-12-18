@@ -109,11 +109,18 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
     async enrollIfNeeded() {
         await this.goto();
         if (await this.addToClassroomBtn.isVisible().catch(() => false)) {
-            await this.addToClassroomBtn.click();
-            // The flag module AJAX can be slow; use a fixed wait then reload to
-            // confirm server-side state rather than waiting on the AJAX button swap.
-            await this.page.waitForTimeout(4000);
-            await this.goto();
+            // The flag module AJAX can be slow on cold sessions; retry up to 3 times
+            // with a reload to confirm server-side state after each attempt.
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                await this.addToClassroomBtn.click();
+                await this.page.waitForTimeout(5000);
+                await this.goto();
+                if (!await this.addToClassroomBtn.isVisible().catch(() => false)) return;
+            }
+            throw new Error(
+                'Python Foundations: failed to enroll student after 3 attempts. ' +
+                'Manually enroll santiago+mobilestudent@foxbox.com via Drupal admin.'
+            );
         }
     }
 
