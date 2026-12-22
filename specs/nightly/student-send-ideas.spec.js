@@ -25,10 +25,10 @@ test.describe('Student - Send Ideas Page', () => {
             page.waitForURL(/feedback\.stormwindstudios\.com/, { timeout: 30000 }),
             sendIdeasLink.click()
         ]);
+        await page.waitForLoadState('domcontentloaded');
 
         await expect(page.getByRole('heading', { name: /Have something to say/i })).toBeVisible();
-        await expect(page.getByRole('navigation', { name: 'Sort requests' })
-            .getByRole('button', { name: 'Search' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Search for requests' })).toBeVisible();
         await expect(page.getByRole('complementary', { name: 'Feedback' })
             .getByRole('link', { name: 'Create A New Post' })).toBeVisible();
     });

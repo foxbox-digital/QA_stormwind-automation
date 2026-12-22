@@ -27,7 +27,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '18'
+        node-version: '20'
 
     - name: Install dependencies
       run: npm ci
@@ -40,7 +40,11 @@ jobs:
       continue-on-error: true
       env:
         PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
-      run: npx playwright test specs/nightly/ --reporter=html,json
+      run: npx playwright test specs/nightly/ --reporter=html,json,allure-playwright
+
+    - name: Generate Allure report
+      if: always()
+      run: npx allure generate allure-results --clean -o allure-report
 
     - name: Parse test results
       id: results
@@ -70,6 +74,13 @@ jobs:
         path: playwright-report/
         retention-days: 30
 
+    - name: Prepare GitHub Pages site
+      if: always()
+      run: |
+        mkdir -p gh-pages
+        cp -r playwright-report gh-pages/playwright
+        cp -r allure-report gh-pages/allure
+
     - name: Setup Pages
       uses: actions/configure-pages@v4
       if: always()
@@ -78,7 +89,7 @@ jobs:
       uses: actions/upload-pages-artifact@v3
       if: always()
       with:
-        path: playwright-report/
+        path: gh-pages/
 
     - name: Deploy to GitHub Pages
       id: deploy
@@ -97,7 +108,7 @@ jobs:
                 "type": "section",
                 "text": {
                   "type": "mrkdwn",
-                  "text": "${{ steps.playwright.outcome == 'success' && '✅' || '❌' }} *Nightly LMS Tests* — StormWind\n${{ steps.results.outputs.summary }}\n<${{ steps.deploy.outputs.page_url }}|📊 View HTML Report>  ·  <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Run>"
+                  "text": "${{ steps.playwright.outcome == 'success' && '✅' || '❌' }} *Nightly LMS Tests* — StormWind\n${{ steps.results.outputs.summary }}\n<${{ steps.deploy.outputs.page_url }}playwright/|📊 Playwright Report>  ·  <${{ steps.deploy.outputs.page_url }}allure/|📈 Allure Report>  ·  <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Run>"
                 }
               }
             ]
