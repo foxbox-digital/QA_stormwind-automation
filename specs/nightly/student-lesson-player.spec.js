@@ -140,18 +140,4 @@ test.describe('Student - Lesson Player', () => {
         await studentLessonPlayer.expectThumbsDownVisible();
     });
 
-    // SKIPPED in nightly: the feedback expansion widget requires the student to be enrolled
-    // in Python Foundations. student-course-details and student-course-details-supplements
-    // both alter that enrollment state earlier in the nightly run, and re-enrolling via AJAX
-    // in Playwright is unreliable under server load. Widget visibility is covered by the
-    // previous test; the full expansion flow runs in specs/student/student-lesson-player.spec.js.
-    test.skip('should expand feedback detail panel on No click and collapse it on Cancel', async ({ studentLessonPlayer }) => {
-        await studentLessonPlayer.goto();
-        await studentLessonPlayer.clickThumbsDown();
-        await studentLessonPlayer.expectFeedbackPanelVisible();
-        await studentLessonPlayer.expectFeedbackChipsVisible();
-        await studentLessonPlayer.clickFeedbackCancel();
-        await studentLessonPlayer.expectFeedbackPanelHidden();
-    });
-
 });

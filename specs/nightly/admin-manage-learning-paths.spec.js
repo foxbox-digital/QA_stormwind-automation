@@ -7,6 +7,15 @@ const { test, expect } = require('../../fixtures/fixtures');
  */
 test.describe('Admin - Manage Learning Paths Page', () => {
 
+    test.beforeEach(async ({ adminManageLearningPaths }) => {
+        await adminManageLearningPaths.goto();
+        await adminManageLearningPaths.waitForElement(adminManageLearningPaths.archivedPathsTable);
+        const isArchived = await adminManageLearningPaths.isLPInArchivedPaths('Mobile Manager Archived LP');
+        if (isArchived) {
+            await adminManageLearningPaths.clickPublish('Mobile Manager Archived LP');
+        }
+    });
+
     test('should validate page metadata and archive/publish learning path', async ({ adminManageLearningPaths }) => {
         // 1. Navigate to Manage Learning Paths page
         await adminManageLearningPaths.goto();
