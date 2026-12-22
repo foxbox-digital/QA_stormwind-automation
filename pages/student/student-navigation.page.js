@@ -39,6 +39,9 @@ class StudentNavigationPage extends BasePage {
         this.notificationsWidget = page.locator('#block-notificationwidgetblock');
         this.notificationItems = page.locator('#block-notificationwidgetblock li');
 
+        // Mobile hamburger toggle — only visible on viewports < lg (< 992px)
+        this.mobileNavToggle = page.getByRole('button', { name: 'Toggle navigation' });
+
         // Sidebar links (right side)
         this.sidebarWebinars = page.getByRole('link', { name: ' Webinars' }).first();
         this.sidebarNewsletter = page.getByRole('link', { name: ' Newsletter' }).first();
@@ -104,6 +107,16 @@ class StudentNavigationPage extends BasePage {
     async clickMyLiveSchedule() {
         await this.sidebarMyLiveSchedule.click();
         // Modal opens, no page navigation
+    }
+
+    // Opens the mobile hamburger menu and waits for the sidebar to fully expand.
+    async openMobileNav() {
+        if (!await this.mobileNavToggle.isVisible()) return;
+        const isOpen = await this.sidebarWebinars.isVisible().catch(() => false);
+        if (!isOpen) {
+            await this.mobileNavToggle.click();
+            await this.sidebarWebinars.waitFor({ state: 'visible', timeout: 10000 });
+        }
     }
 
     async searchCourses(term) {
