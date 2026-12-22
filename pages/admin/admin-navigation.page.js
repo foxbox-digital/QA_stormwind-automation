@@ -22,6 +22,10 @@ class AdminNavigationPage extends BasePage {
         this.notificationsBell = page.locator('.notifications, [class*="notification"], .fa-bell').first();
         this.profileIcon = page.locator('.profile-icon, .user-avatar, [class*="profile"]').first();
 
+        // Mobile hamburger toggle — only visible on viewports < lg (< 992px)
+        this.mobileNavToggle = page.getByRole('button', { name: 'Toggle navigation' });
+        this.sidebarWebinars = page.getByRole('link', { name: ' Webinars' }).first();
+
         // Admin Sub-navigation (secondary nav bar)
         // Container: <ul class="sw-page-tabs__list"> (replaced #admin-shortcuts in Dec 2026 Drupal update)
         this.adminSubNav = page.locator('.sw-page-tabs__list');
@@ -40,6 +44,16 @@ class AdminNavigationPage extends BasePage {
 
         // Learning Paths Board: renamed from "Manage Learning Paths" in Dec 2026 Drupal update
         this.manageLearningPathsTab = this.adminSubNav.locator('a').filter({ hasText: 'Learning Paths Board' });
+    }
+
+    // Opens the mobile hamburger menu and waits for the sidebar to fully expand.
+    async openMobileNav() {
+        if (!await this.mobileNavToggle.isVisible()) return;
+        const isOpen = await this.sidebarWebinars.isVisible().catch(() => false);
+        if (!isOpen) {
+            await this.mobileNavToggle.click();
+            await this.sidebarWebinars.waitFor({ state: 'visible', timeout: 10000 });
+        }
     }
 
     // Main navigation methods
