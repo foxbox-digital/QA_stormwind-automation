@@ -9,6 +9,8 @@ module.exports = defineConfig({
   reporter: [
     ['html', { outputFolder: 'mobile-report' }],
     ['allure-playwright', { outputFolder: 'allure-results-mobile' }],
+    // JSON reporter added only in CI for results parsing
+    ...(process.env.CI ? [['json', { outputFile: 'mobile-results.json' }]] : []),
   ],
   timeout: 60000,
   expect: {

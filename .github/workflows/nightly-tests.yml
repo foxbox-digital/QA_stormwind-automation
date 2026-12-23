@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   test:
-    timeout-minutes: 90
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -35,12 +35,19 @@ jobs:
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
 
-    - name: Run Playwright tests
+    - name: Run nightly tests
       id: playwright
       continue-on-error: true
       env:
         PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
       run: npx playwright test specs/nightly/ --reporter=html,json,allure-playwright
+
+    - name: Run mobile tests (Pixel 5)
+      id: playwright_mobile
+      continue-on-error: true
+      env:
+        CI: true
+      run: npx playwright test --config=playwright.mobile.config.js --project=mobile-chrome
 
     - name: Generate Allure report
       if: always()
@@ -50,6 +57,7 @@ jobs:
       id: results
       if: always()
       run: |
+        # --- Nightly ---
         if [ -f results.json ]; then
           PASSED=$(jq '.stats.expected' results.json)
           FAILED=$(jq '.stats.unexpected' results.json)
@@ -64,22 +72,40 @@ jobs:
         else
           SUMMARY="results unavailable"
         fi
-        echo "summary=$SUMMARY" >> $GITHUB_OUTPUT
 
-    - name: Upload test report artifact
+        # --- Mobile ---
+        if [ -f mobile-results.json ]; then
+          M_PASSED=$(jq '.stats.expected' mobile-results.json)
+          M_FAILED=$(jq '.stats.unexpected' mobile-results.json)
+          M_FLAKY=$(jq '.stats.flaky' mobile-results.json)
+          MOBILE_SUMMARY="${M_PASSED} passed"
+          [ "$M_FAILED" -gt 0 ] && MOBILE_SUMMARY="${MOBILE_SUMMARY} · ${M_FAILED} failed"
+          [ "$M_FLAKY" -gt 0 ] && MOBILE_SUMMARY="${MOBILE_SUMMARY} · ${M_FLAKY} flaky"
+        else
+          MOBILE_SUMMARY="results unavailable"
+        fi
+
+        echo "summary=${SUMMARY}" >> $GITHUB_OUTPUT
+        echo "mobile_summary=${MOBILE_SUMMARY}" >> $GITHUB_OUTPUT
+
+    - name: Upload test report artifacts
       uses: actions/upload-artifact@v4
       if: always()
       with:
-        name: playwright-report
-        path: playwright-report/
+        name: playwright-reports
+        path: |
+          playwright-report/
+          allure-report/
+          mobile-report/
         retention-days: 30
 
     - name: Prepare GitHub Pages site
       if: always()
       run: |
-        mkdir -p gh-pages
-        cp -r playwright-report gh-pages/playwright
-        cp -r allure-report gh-pages/allure
+        mkdir -p gh-pages/playwright gh-pages/allure gh-pages/mobile
+        [ -d playwright-report ] && cp -r playwright-report/. gh-pages/playwright/
+        [ -d allure-report ]     && cp -r allure-report/.     gh-pages/allure/
+        [ -d mobile-report ]     && cp -r mobile-report/.     gh-pages/mobile/
 
     - name: Setup Pages
       uses: actions/configure-pages@v4
@@ -96,26 +122,40 @@ jobs:
       uses: actions/deploy-pages@v4
       if: always()
 
+    - name: Build Slack payload
+      id: slack_payload
+      if: always()
+      run: |
+        NIGHTLY_ICON=$( [ "${{ steps.playwright.outcome }}" = "success" ] && echo "✅" || echo "❌" )
+        MOBILE_ICON=$( [ "${{ steps.playwright_mobile.outcome }}" = "success" ] && echo "✅" || echo "❌" )
+        PAGE_URL="${{ steps.deploy.outputs.page_url }}"
+        RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        NIGHTLY_SUMMARY="${{ steps.results.outputs.summary }}"
+        MOBILE_SUMMARY="${{ steps.results.outputs.mobile_summary }}"
+
+        if [ -n "$PAGE_URL" ]; then
+          LINKS="<${PAGE_URL}playwright/|📊 Playwright>  ·  <${PAGE_URL}allure/|📈 Allure>  ·  <${PAGE_URL}mobile/|📱 Mobile>  ·  <${RUN_URL}|🔗 Run>"
+        else
+          LINKS="<${RUN_URL}|🔗 View Run>"
+        fi
+
+        BODY="${NIGHTLY_ICON} *Nightly LMS Tests* — StormWind\n*Desktop:* ${NIGHTLY_SUMMARY}\n*Mobile (Pixel 5):* ${MOBILE_ICON} ${MOBILE_SUMMARY}\n${LINKS}"
+        TEXT="${NIGHTLY_ICON} Nightly LMS Tests — ${NIGHTLY_SUMMARY} | Mobile: ${MOBILE_ICON} ${MOBILE_SUMMARY}"
+
+        jq -n \
+          --arg text "$TEXT" \
+          --arg body "$BODY" \
+          '{text: $text, blocks: [{type: "section", text: {type: "mrkdwn", text: $body}}]}' \
+          > slack-payload.json
+
     - name: Notify Slack
       if: always()
-      uses: slackapi/slack-github-action@v1.25.0
+      uses: slackapi/slack-github-action@v2.0.0
       with:
-        payload: |
-          {
-            "text": "${{ steps.playwright.outcome == 'success' && '✅' || '❌' }} Nightly LMS Tests — ${{ steps.results.outputs.summary }}",
-            "blocks": [
-              {
-                "type": "section",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": "${{ steps.playwright.outcome == 'success' && '✅' || '❌' }} *Nightly LMS Tests* — StormWind\n${{ steps.results.outputs.summary }}\n<${{ steps.deploy.outputs.page_url }}playwright/|📊 Playwright Report>  ·  <${{ steps.deploy.outputs.page_url }}allure/|📈 Allure Report>  ·  <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Run>"
-                }
-              }
-            ]
-          }
-      env:
-        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+        webhook-type: incoming-webhook
+        payload-file-path: slack-payload.json
 
     - name: Fail job if tests failed
-      if: steps.playwright.outcome == 'failure'
+      if: steps.playwright.outcome == 'failure' || steps.playwright_mobile.outcome == 'failure'
       run: exit 1
