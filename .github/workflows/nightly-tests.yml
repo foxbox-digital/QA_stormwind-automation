@@ -42,12 +42,12 @@ jobs:
         PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
       run: npx playwright test specs/nightly/ --reporter=html,json,allure-playwright
 
-    - name: Run mobile tests (Pixel 5)
+    - name: Run mobile tests (Pixel 5 + iPhone 15)
       id: playwright_mobile
       continue-on-error: true
       env:
         CI: true
-      run: npx playwright test --config=playwright.mobile.config.js --project=mobile-chrome
+      run: npx playwright test --config=playwright.mobile.config.js
 
     - name: Generate Allure report
       if: always()
@@ -139,7 +139,7 @@ jobs:
           LINKS="<${RUN_URL}|🔗 View Run>"
         fi
 
-        BODY="${NIGHTLY_ICON} *Nightly LMS Tests* — StormWind\n*Desktop:* ${NIGHTLY_SUMMARY}\n*Mobile (Pixel 5):* ${MOBILE_ICON} ${MOBILE_SUMMARY}\n${LINKS}"
+        BODY="${NIGHTLY_ICON} *Nightly LMS Tests* — StormWind\n*Desktop:* ${NIGHTLY_SUMMARY}\n*Mobile (Pixel 5 + iPhone 15):* ${MOBILE_ICON} ${MOBILE_SUMMARY}\n${LINKS}"
         TEXT="${NIGHTLY_ICON} Nightly LMS Tests — ${NIGHTLY_SUMMARY} | Mobile: ${MOBILE_ICON} ${MOBILE_SUMMARY}"
 
         jq -n \

@@ -31,7 +31,7 @@ module.exports = defineConfig({
     },
     {
       name: 'mobile-safari',
-      use: { ...devices['iPhone 13'] },
+      use: { ...devices['iPhone 15'] },
     },
   ],
 });
