@@ -42,17 +42,19 @@ class StudentNavigationPage extends BasePage {
         // Mobile hamburger toggle — only visible on viewports < lg (< 992px)
         this.mobileNavToggle = page.getByRole('button', { name: 'Toggle navigation' });
 
-        // Sidebar links (right side)
-        this.sidebarWebinars = page.getByRole('link', { name: ' Webinars' }).first();
-        this.sidebarNewsletter = page.getByRole('link', { name: ' Newsletter' }).first();
-        this.sidebarLiveCourseCalendar = page.getByRole('link', { name: ' Live Course Calendar' }).first();
-        this.sidebarMyLiveSchedule = page.getByRole('link', { name: ' My Live Schedule' }).first();
-        this.sidebarContactSupport = page.getByRole('link', { name: ' Contact Support' }).first();
-        this.sidebarSendIdeas = page.getByRole('link', { name: ' Send Ideas' }).first();
+        // Sidebar links (right side) — regex avoids brittle leading-space accessible names
+        this.sidebarWebinars = page.getByRole('link', { name: /webinars/i }).first();
+        this.sidebarNewsletter = page.getByRole('link', { name: /newsletter/i }).first();
+        this.sidebarLiveCourseCalendar = page.getByRole('link', { name: /live course calendar/i }).first();
+        this.sidebarMyLiveSchedule = page.getByRole('link', { name: /my live schedule/i }).first();
+        this.sidebarContactSupport = page.getByRole('link', { name: /contact support/i }).first();
+        this.sidebarSendIdeas = page.getByRole('link', { name: /send ideas/i }).first();
     }
 
     // Navigation methods - Main tabs
     async navigateToMyClassroom() {
+        await this.dismissNotificationPopup();
+        await this.openMobileNav();
         await this.myClassroomLink.click();
         await this.page.waitForLoadState('domcontentloaded');
     }
@@ -75,6 +77,8 @@ class StudentNavigationPage extends BasePage {
     }
 
     async navigateToLeaderboard() {
+        await this.dismissNotificationPopup();
+        await this.openMobileNav();
         await this.leaderboardLink.click();
         await this.page.waitForLoadState('domcontentloaded');
     }
@@ -109,13 +113,14 @@ class StudentNavigationPage extends BasePage {
         // Modal opens, no page navigation
     }
 
-    // Opens the mobile hamburger menu and waits for the sidebar to fully expand.
+    // Opens the mobile hamburger menu and waits for collapsed nav links to appear.
     async openMobileNav() {
         if (!await this.mobileNavToggle.isVisible()) return;
-        const isOpen = await this.sidebarWebinars.isVisible().catch(() => false);
+        // myClassroomLink lives inside the Bootstrap collapse — it's visible iff the nav is open
+        const isOpen = await this.myClassroomLink.isVisible().catch(() => false);
         if (!isOpen) {
             await this.mobileNavToggle.click();
-            await this.sidebarWebinars.waitFor({ state: 'visible', timeout: 10000 });
+            await this.myClassroomLink.waitFor({ state: 'visible', timeout: 5000 });
         }
     }
 
@@ -146,6 +151,7 @@ class StudentNavigationPage extends BasePage {
 
     // Assertions - Main navigation
     async expectMainNavVisible() {
+        await this.openMobileNav();
         await this.expectVisible(this.myClassroomLink);
         await this.expectVisible(this.coursesLink);
         await this.expectVisible(this.learningPathsLink);
