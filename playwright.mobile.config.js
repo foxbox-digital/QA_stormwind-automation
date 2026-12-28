@@ -12,7 +12,7 @@ module.exports = defineConfig({
     // JSON reporter added only in CI for results parsing
     ...(process.env.CI ? [['json', { outputFile: 'mobile-results.json' }]] : []),
   ],
-  timeout: 30000,
+  timeout: 20000,
   expect: {
     timeout: 5000,
   },
