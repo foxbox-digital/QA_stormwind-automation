@@ -33,6 +33,75 @@ test.describe('Login Page', () => {
 
 });
 
+test.describe('Login Page - Magic link', () => {
+
+    test('should display the "Log in with magic link" button', async ({ loginPage }) => {
+        await loginPage.goto();
+        await expect(loginPage.magicLinkButton).toBeVisible();
+    });
+
+    test('should reveal the magic link email form when the button is clicked', async ({ loginPage }) => {
+        await loginPage.goto();
+        await loginPage.clickMagicLinkButton();
+        await loginPage.expectMagicLinkFormVisible();
+    });
+
+    test('should show an error when the magic link form is submitted with no email', async ({ loginPage }) => {
+        await loginPage.goto();
+        await loginPage.clickMagicLinkButton();
+        await loginPage.submitMagicLinkEmail('');
+        await loginPage.expectStillOnLogin();
+        await expect(loginPage.errorAlert.or(loginPage.page.getByText(/required|invalid|enter.*email/i).first())).toBeVisible();
+    });
+
+    test('should show a confirmation message when a registered email is submitted', async ({ loginPage, users }) => {
+        await loginPage.goto();
+        await loginPage.clickMagicLinkButton();
+        await loginPage.submitMagicLinkEmail(users.student.email);
+        await loginPage.expectMagicLinkConfirmation();
+    });
+
+});
+
+test.describe('Login Page - SSO', () => {
+
+    test('should display the "Log in with SSO" button', async ({ loginPage }) => {
+        await loginPage.goto();
+        await expect(loginPage.ssoButton).toBeVisible();
+    });
+
+    test('should reveal an SSO form or redirect to the identity provider when clicked', async ({ loginPage, page }) => {
+        await loginPage.goto();
+        await loginPage.clickSSOButton();
+        const urlChanged = !page.url().includes('/user/login');
+        const formVisible = await loginPage.ssoEmailInput.isVisible().catch(() => false);
+        expect(urlChanged || formVisible).toBeTruthy();
+    });
+
+    test('should show an error when the SSO form is submitted with no email', async ({ loginPage }) => {
+        await loginPage.goto();
+        await loginPage.clickSSOButton();
+        const formVisible = await loginPage.ssoEmailInput.isVisible().catch(() => false);
+        if (!formVisible) return;
+        await loginPage.submitSSOEmail('');
+        await expect(
+            loginPage.errorAlert.or(loginPage.page.getByText(/required|invalid|enter.*email/i).first())
+        ).toBeVisible();
+    });
+
+    test('should handle SSO submission for a known email domain', async ({ loginPage, page, users }) => {
+        await loginPage.goto();
+        await loginPage.clickSSOButton();
+        const formVisible = await loginPage.ssoEmailInput.isVisible().catch(() => false);
+        if (!formVisible) return;
+        await loginPage.submitSSOEmail(users.student.email);
+        const redirected = !page.url().includes('/user/login');
+        const message = await page.getByText(/redirect|continue|check|sent|identity/i).first().isVisible().catch(() => false);
+        expect(redirected || message).toBeTruthy();
+    });
+
+});
+
 test.describe('Session and logout', () => {
 
     test('should log out and require login to access a protected route', async ({ studentNavigation, studentPage }) => {

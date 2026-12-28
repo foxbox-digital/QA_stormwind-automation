@@ -4,13 +4,28 @@ const URLS = require('../data/urls');
 class LoginPage extends BasePage {
     constructor(page) {
         super(page);
-        // Single-step login form. Three forms share "Email" labels (main, magic-link,
-        // SSO), so scope to the standard Drupal field IDs to stay unambiguous.
+        // Standard username/password form. Three forms share "Email" labels (main,
+        // magic-link, SSO), so scope to Drupal's stable field IDs to stay unambiguous.
         this.emailInput = page.locator('#edit-name');
         this.passwordInput = page.locator('#edit-pass');
         this.loginButton = page.locator('#edit-submit');
         // Login errors render as a role="alert" region.
         this.errorAlert = page.getByRole('alert');
+
+        // Alternative login entry points
+        this.magicLinkButton = page.getByRole('button', { name: /log in with magic link/i });
+        this.ssoButton = page.getByRole('button', { name: /log in with sso/i });
+
+        // Magic link form (toggled visible after clicking magicLinkButton).
+        // Uses #edit-email, distinct from the main form's #edit-name.
+        this.magicLinkEmailInput = page.locator('#edit-email').first();
+        this.magicLinkSubmitButton = page.getByRole('button', { name: /send.*link|get.*link|submit/i }).first();
+        this.magicLinkConfirmation = page.getByText(/check your (email|inbox)|link has been sent|sent.*magic link|email.*sent/i).first();
+
+        // SSO form (toggled visible after clicking ssoButton).
+        // May instead redirect directly to the IdP — tests handle both.
+        this.ssoEmailInput = page.locator('#edit-sso-email, #edit-email').last();
+        this.ssoContinueButton = page.getByRole('button', { name: /continue|proceed|sign in with sso/i }).first();
     }
 
     async goto() {
@@ -70,6 +85,42 @@ class LoginPage extends BasePage {
 
     async expectEmailFieldHidden() {
         await this.expectHidden(this.emailInput);
+    }
+
+    // Magic link
+    async clickMagicLinkButton() {
+        await this.magicLinkButton.click();
+    }
+
+    async expectMagicLinkFormVisible() {
+        await this.expectVisible(this.magicLinkEmailInput);
+        await this.expectVisible(this.magicLinkSubmitButton);
+    }
+
+    async submitMagicLinkEmail(email) {
+        await this.magicLinkEmailInput.fill(email);
+        await this.magicLinkSubmitButton.click();
+        await this.page.waitForLoadState('domcontentloaded');
+    }
+
+    async expectMagicLinkConfirmation() {
+        await this.expectVisible(this.magicLinkConfirmation);
+    }
+
+    // SSO
+    async clickSSOButton() {
+        await this.ssoButton.click();
+        await this.page.waitForLoadState('domcontentloaded');
+    }
+
+    async expectSSOFormVisible() {
+        await this.expectVisible(this.ssoEmailInput);
+    }
+
+    async submitSSOEmail(email) {
+        await this.ssoEmailInput.fill(email);
+        await this.ssoContinueButton.click();
+        await this.page.waitForLoadState('domcontentloaded');
     }
 }
 
