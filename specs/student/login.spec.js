@@ -54,7 +54,7 @@ test.describe('Login Page - Magic link', () => {
         await expect(loginPage.errorAlert.or(loginPage.page.getByText(/required|invalid|enter.*email/i).first())).toBeVisible();
     });
 
-    test('should show a confirmation message when a registered email is submitted', async ({ loginPage, users }) => {
+    test('should show a confirmation message when a registered email is submitted', async ({ loginPage }) => {
         await loginPage.goto();
         await loginPage.clickMagicLinkButton();
         await loginPage.submitMagicLinkEmail(users.student.email);
@@ -89,7 +89,7 @@ test.describe('Login Page - SSO', () => {
         ).toBeVisible();
     });
 
-    test('should handle SSO submission for a known email domain', async ({ loginPage, page, users }) => {
+    test('should handle SSO submission for a known email domain', async ({ loginPage, page }) => {
         await loginPage.goto();
         await loginPage.clickSSOButton();
         const formVisible = await loginPage.ssoEmailInput.isVisible().catch(() => false);
