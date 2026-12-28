@@ -7,7 +7,7 @@ test.describe('Student - Send Ideas Page', () => {
         await studentMyClassroom.navigation.openMobileNav();
 
         const page = studentMyClassroom.page;
-        const sendIdeasLink = page.getByRole('link', { name: ' Send Ideas' }).first();
+        const sendIdeasLink = page.getByRole('link', { name: /send ideas/i }).first();
         await Promise.all([
             page.waitForURL(/feedback\.stormwindstudios\.com/, { timeout: 30000 }),
             sendIdeasLink.click()
@@ -21,7 +21,7 @@ test.describe('Student - Send Ideas Page', () => {
         await studentMyClassroom.navigation.openMobileNav();
 
         const page = studentMyClassroom.page;
-        const sendIdeasLink = page.getByRole('link', { name: ' Send Ideas' }).first();
+        const sendIdeasLink = page.getByRole('link', { name: /send ideas/i }).first();
         await Promise.all([
             page.waitForURL(/feedback\.stormwindstudios\.com/, { timeout: 30000 }),
             sendIdeasLink.click()

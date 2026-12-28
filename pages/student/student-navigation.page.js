@@ -83,32 +83,39 @@ class StudentNavigationPage extends BasePage {
         await this.page.waitForLoadState('domcontentloaded');
     }
 
-    // Sidebar navigation methods
+    // Sidebar navigation methods — each opens the mobile nav first so they
+    // work regardless of whether the caller already opened it.
     async clickWebinars() {
+        await this.openMobileNav();
         await this.sidebarWebinars.click();
         await this.page.waitForLoadState('domcontentloaded');
     }
 
     async clickNewsletter() {
+        await this.openMobileNav();
         await this.sidebarNewsletter.click();
         await this.page.waitForLoadState('domcontentloaded');
     }
 
     async clickLiveCourseCalendar() {
+        await this.openMobileNav();
         await this.sidebarLiveCourseCalendar.click();
         await this.page.waitForLoadState('domcontentloaded');
     }
 
     async clickContactSupport() {
+        await this.openMobileNav();
         await this.sidebarContactSupport.click();
     }
 
     async clickSendIdeas() {
+        await this.openMobileNav();
         await this.sidebarSendIdeas.click();
         await this.page.waitForLoadState('domcontentloaded');
     }
 
     async clickMyLiveSchedule() {
+        await this.openMobileNav();
         await this.sidebarMyLiveSchedule.click();
         // Modal opens, no page navigation
     }
@@ -179,6 +186,7 @@ class StudentNavigationPage extends BasePage {
 
     // Assertions - Sidebar
     async expectSidebarLinksVisible() {
+        await this.openMobileNav();
         await this.expectVisible(this.sidebarWebinars);
         await this.expectVisible(this.sidebarNewsletter);
         await this.expectVisible(this.sidebarLiveCourseCalendar);
