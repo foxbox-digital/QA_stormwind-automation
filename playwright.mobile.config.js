@@ -4,7 +4,7 @@ module.exports = defineConfig({
   testDir: './specs/mobile',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  retries: 0,
   workers: 1,
   reporter: [
     ['html', { outputFolder: 'mobile-report' }],
@@ -12,7 +12,7 @@ module.exports = defineConfig({
     // JSON reporter added only in CI for results parsing
     ...(process.env.CI ? [['json', { outputFile: 'mobile-results.json' }]] : []),
   ],
-  timeout: 60000,
+  timeout: 30000,
   expect: {
     timeout: 5000,
   },

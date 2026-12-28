@@ -45,6 +45,7 @@ jobs:
     - name: Run mobile tests (Pixel 5 + iPhone 15)
       id: playwright_mobile
       continue-on-error: true
+      timeout-minutes: 40
       env:
         CI: true
       run: npx playwright test --config=playwright.mobile.config.js
@@ -128,25 +129,74 @@ jobs:
       run: |
         NIGHTLY_ICON=$( [ "${{ steps.playwright.outcome }}" = "success" ] && echo "✅" || echo "❌" )
         MOBILE_ICON=$( [ "${{ steps.playwright_mobile.outcome }}" = "success" ] && echo "✅" || echo "❌" )
+        OVERALL_OK=$( [ "${{ steps.playwright.outcome }}" = "success" ] && [ "${{ steps.playwright_mobile.outcome }}" = "success" ] && echo "true" || echo "false" )
         PAGE_URL="${{ steps.deploy.outputs.page_url }}"
         RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
         NIGHTLY_SUMMARY="${{ steps.results.outputs.summary }}"
         MOBILE_SUMMARY="${{ steps.results.outputs.mobile_summary }}"
 
-        if [ -n "$PAGE_URL" ]; then
-          LINKS="<${PAGE_URL}playwright/|📊 Playwright>  ·  <${PAGE_URL}allure/|📈 Allure>  ·  <${PAGE_URL}mobile/|📱 Mobile>  ·  <${RUN_URL}|🔗 Run>"
+        if [ "$OVERALL_OK" = "true" ]; then
+          HEADER_TEXT="✅ All tests passed — StormWind Nightly"
+          BUTTON_STYLE_ALLURE="primary"
         else
-          LINKS="<${RUN_URL}|🔗 View Run>"
+          HEADER_TEXT="❌ Tests failed — StormWind Nightly"
+          BUTTON_STYLE_ALLURE="danger"
         fi
 
-        BODY="${NIGHTLY_ICON} *Nightly LMS Tests* — StormWind\n*Desktop:* ${NIGHTLY_SUMMARY}\n*Mobile (Pixel 5 + iPhone 15):* ${MOBILE_ICON} ${MOBILE_SUMMARY}\n${LINKS}"
-        TEXT="${NIGHTLY_ICON} Nightly LMS Tests — ${NIGHTLY_SUMMARY} | Mobile: ${MOBILE_ICON} ${MOBILE_SUMMARY}"
+        ALLURE_URL="${PAGE_URL}allure/"
+        MOBILE_URL="${PAGE_URL}mobile/"
 
         jq -n \
-          --arg text "$TEXT" \
-          --arg body "$BODY" \
-          '{text: $text, blocks: [{type: "section", text: {type: "mrkdwn", text: $body}}]}' \
-          > slack-payload.json
+          --arg text "${NIGHTLY_ICON} StormWind Nightly — Run #${{ github.run_number }}" \
+          --arg header "$HEADER_TEXT" \
+          --arg desktop "$NIGHTLY_SUMMARY" \
+          --arg mobile "${MOBILE_ICON} ${MOBILE_SUMMARY}" \
+          --arg branch "${{ github.ref_name }}" \
+          --arg run_num "#${{ github.run_number }}" \
+          --arg allure_url "$ALLURE_URL" \
+          --arg mobile_url "$MOBILE_URL" \
+          --arg run_url "$RUN_URL" \
+          --arg btn_style "$BUTTON_STYLE_ALLURE" \
+          '{
+            text: $text,
+            blocks: [
+              {
+                type: "header",
+                text: { type: "plain_text", text: $header }
+              },
+              {
+                type: "section",
+                fields: [
+                  { type: "mrkdwn", text: ("*Run:*\n" + $run_num) },
+                  { type: "mrkdwn", text: "*Environment:*\ntest-spectre" },
+                  { type: "mrkdwn", text: ("*Desktop:*\n" + $desktop) },
+                  { type: "mrkdwn", text: ("*Mobile (Pixel 5 + iPhone 15):*\n" + $mobile) },
+                  { type: "mrkdwn", text: ("*Branch:*\n" + $branch) }
+                ]
+              },
+              {
+                type: "actions",
+                elements: [
+                  {
+                    type: "button",
+                    text: { type: "plain_text", text: "📈 Allure Report" },
+                    style: $btn_style,
+                    url: $allure_url
+                  },
+                  {
+                    type: "button",
+                    text: { type: "plain_text", text: "📱 Mobile Report" },
+                    url: $mobile_url
+                  },
+                  {
+                    type: "button",
+                    text: { type: "plain_text", text: "📋 GitHub Run" },
+                    url: $run_url
+                  }
+                ]
+              }
+            ]
+          }' > slack-payload.json
 
     - name: Notify Slack
       if: always()
