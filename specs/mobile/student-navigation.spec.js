@@ -46,30 +46,6 @@ test.describe('Student - Navigation Tests', () => {
         await studentNavigation.expectVisible(studentNavigation.menuLogout);
     });
 
-    test('should display the global course search input on the Courses page', async ({ studentNavigation }) => {
-        // The search input lives in the Bootstrap navbar which is collapsed on mobile
-        // viewports. It is not part of the offcanvas overlay and cannot be revealed
-        // without a separate (inaccessible) toggle — skip on mobile.
-        test.skip(true, 'Search input is in the collapsed Bootstrap navbar, not accessible on mobile viewport');
-        await studentNavigation.navigateToCourses();
-        await studentNavigation.expectNavSearchVisible();
-    });
-
-    test('should return course results for a valid search term', async ({ studentNavigation, studentPage }) => {
-        test.skip(true, 'Search input is in the collapsed Bootstrap navbar, not accessible on mobile viewport');
-        await studentNavigation.navigateToCourses();
-        await studentNavigation.searchCourses('Python');
-        expect(studentPage.url()).toContain('site-search');
-        await expect(studentPage.locator('[class*="course-card"], article, .views-row').first()).toBeVisible();
-    });
-
-    test('should not crash on empty search submit', async ({ studentNavigation, studentPage }) => {
-        test.skip(true, 'Search input is in the collapsed Bootstrap navbar, not accessible on mobile viewport');
-        await studentNavigation.navigateToCourses();
-        await studentNavigation.searchCourses('');
-        expect(studentPage.url()).toBeTruthy();
-    });
-
     test('should deny student access to admin routes', async ({ studentNavigation, studentPage }) => {
         // The LMS returns a 404 for admin routes visited by a student (no redirect).
         for (const path of ['/admin/dashboard', '/admin/due-dates']) {
@@ -82,18 +58,6 @@ test.describe('Student - Navigation Tests', () => {
                 studentPage.getByText(/page not found|access denied|403|404|not authorized/i).first()
             ).toBeVisible();
         }
-    });
-
-    test('should show no-results state when searching for a term that matches nothing', async ({ studentNavigation, studentPage }) => {
-        test.skip(true, 'Search input is in the collapsed Bootstrap navbar, not accessible on mobile viewport');
-        await studentNavigation.navigateToCourses();
-        await studentNavigation.searchCourses('zzzqqxnotarealcourse123');
-
-        // STEP 3: Either a no-results message is visible OR there are 0 course cards
-        const noResultsMsg = studentPage.getByText(/no results|no courses|nothing found|couldn.t find|0 result/i).first();
-        const hasMessage = await noResultsMsg.isVisible().catch(() => false);
-        const cardCount = await studentPage.locator('[class*="course-card"], article').count();
-        expect(hasMessage || cardCount === 0).toBeTruthy();
     });
 
     test('should redirect to login after logout when visiting a protected route', async ({ studentNavigation, studentPage }) => {

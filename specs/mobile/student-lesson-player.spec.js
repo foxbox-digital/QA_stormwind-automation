@@ -60,38 +60,6 @@ test.describe('Student - Lesson Player', () => {
         expect(duration).toBeGreaterThan(0);
     });
 
-    test('should open the settings menu when the settings button is clicked', async ({ studentLessonPlayer }) => {
-        // Settings menu contains the playback speed options.
-        // On mobile Wistia does not expand these menus via aria-expanded — skip.
-        test.skip(true, 'Wistia settings menu aria-expanded does not update on mobile viewports');
-
-        // STEP 1: Navigate and reveal controls
-        await studentLessonPlayer.goto();
-        await studentLessonPlayer.revealControlBar();
-
-        // STEP 2: Click the settings button
-        await studentLessonPlayer.clickSettingsButton();
-
-        // STEP 3: aria-expanded transitions to true, confirming the menu opened
-        await expect(studentLessonPlayer.settingsButton).toHaveAttribute('aria-expanded', 'true');
-    });
-
-    test('should open the captions menu when the captions button is clicked', async ({ studentLessonPlayer }) => {
-        // Captions menu exposes 3 language tracks: English, Français, Español.
-        // On mobile Wistia does not expand these menus via aria-expanded — skip.
-        test.skip(true, 'Wistia captions menu aria-expanded does not update on mobile viewports');
-
-        // STEP 1: Navigate and reveal controls
-        await studentLessonPlayer.goto();
-        await studentLessonPlayer.revealControlBar();
-
-        // STEP 2: Click the captions button
-        await studentLessonPlayer.clickCaptionsButton();
-
-        // STEP 3: aria-expanded transitions to true, confirming the menu opened
-        await expect(studentLessonPlayer.captionsButton).toHaveAttribute('aria-expanded', 'true');
-    });
-
     test('should display the TOC sidebar with module sections and lesson items', async ({ studentLessonPlayer }) => {
         // STEP 1: Navigate to lesson and wait for Wistia to finish loading
         // (Wistia layout shifts can make the sidebar temporarily unavailable

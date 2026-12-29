@@ -107,22 +107,5 @@ test.describe('Student - Course Details with Supplements', () => {
         await studentCourseDetailsSupplements.expectPreviewModalHidden();
     });
 
-    test('should open Storm AI Tutor widget on button click', async ({ studentCourseDetailsSupplements }) => {
-        // STEP 1: Navigate to Python Foundations
-        await studentCourseDetailsSupplements.goto();
-
-        // Storm AI Tutor button (#stormAIButton) is CSS-hidden on mobile viewports.
-        const isMobile = await studentCourseDetailsSupplements.navigation.mobileNavToggle.isVisible();
-        test.skip(isMobile, 'Storm AI Tutor button is CSS-hidden on mobile viewports');
-
-        // STEP 2: Validate Storm AI Tutor button is visible
-        await studentCourseDetailsSupplements.expectStormAITutorBtnVisible();
-
-        // STEP 3: Click the Storm AI Tutor button
-        await studentCourseDetailsSupplements.clickStormAITutor();
-
-        // STEP 4: Validate the tutor widget loaded (at least 1 iframe injected)
-        await studentCourseDetailsSupplements.expectStormAIIframeLoaded();
-    });
 
 });

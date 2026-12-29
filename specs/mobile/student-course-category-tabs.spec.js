@@ -24,23 +24,6 @@ test.describe('Student - Course Category Tabs', () => {
         await studentCategoryTabs.expectNavigationVisible();
     });
 
-    test('should display scroll chevron button and first visible tabs', async ({ studentCategoryTabs }) => {
-        // The scroll chevron buttons are CSS-hidden on mobile viewports (the site
-        // relies on native touch-scroll instead). Skip this check on mobile.
-        test.skip(true, 'Scroll chevron buttons are CSS-hidden on mobile viewports (touch scroll used instead)');
-
-        // STEP 1: Navigate to AI category page
-        await studentCategoryTabs.gotoAICategory();
-
-        // STEP 2: Validate the right scroll chevron button is visible
-        await studentCategoryTabs.expectScrollRightVisible();
-
-        // STEP 3: Validate initially visible tabs are present
-        await studentCategoryTabs.expectVisible(studentCategoryTabs.categoryTabAll);
-        await studentCategoryTabs.expectVisible(studentCategoryTabs.categoryTabAI);
-        await studentCategoryTabs.expectVisible(studentCategoryTabs.categoryTabCloud);
-    });
-
     test('should reveal Ranges and Security Awareness tabs after scrolling right', async ({ studentCategoryTabs }) => {
         // STEP 1: Navigate to AI category page
         await studentCategoryTabs.gotoAICategory();
