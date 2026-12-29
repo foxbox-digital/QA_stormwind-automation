@@ -17,14 +17,15 @@ class LoginPage extends BasePage {
         this.ssoButton = page.getByRole('button', { name: /log in with sso/i });
 
         // Magic link form (toggled visible after clicking magicLinkButton).
-        // Uses #edit-email, distinct from the main form's #edit-name.
-        this.magicLinkEmailInput = page.locator('#edit-email').first();
+        // The main login field (#edit-name) is type="text"; magic-link and SSO forms
+        // use type="email" fields, so we scope by that attribute to stay unambiguous.
+        this.magicLinkEmailInput = page.locator('input[type="email"]').first();
         this.magicLinkSubmitButton = page.getByRole('button', { name: /send.*link|get.*link|submit/i }).first();
         this.magicLinkConfirmation = page.getByText(/check your (email|inbox)|link has been sent|sent.*magic link|email.*sent/i).first();
 
         // SSO form (toggled visible after clicking ssoButton).
         // May instead redirect directly to the IdP — tests handle both.
-        this.ssoEmailInput = page.locator('#edit-sso-email, #edit-email').last();
+        this.ssoEmailInput = page.locator('input[type="email"]').last();
         this.ssoContinueButton = page.getByRole('button', { name: /continue|proceed|sign in with sso/i }).first();
     }
 
@@ -93,7 +94,9 @@ class LoginPage extends BasePage {
     }
 
     async expectMagicLinkFormVisible() {
-        await this.expectVisible(this.magicLinkEmailInput);
+        // waitFor instead of expectVisible — the form is revealed by a JS toggle so
+        // the element may not be in the DOM yet when this is called.
+        await this.magicLinkEmailInput.waitFor({ state: 'visible', timeout: 5000 });
         await this.expectVisible(this.magicLinkSubmitButton);
     }
 

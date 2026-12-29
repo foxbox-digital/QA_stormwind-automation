@@ -133,10 +133,14 @@ test.describe('Login Page - SSO', () => {
         await loginPage.clickSSOButton();
 
         // STEP 3: Either an SSO email/domain form is shown, or the page has navigated
-        //         away to the identity provider — both are valid outcomes
+        //         away to the identity provider — both are valid outcomes.
+        //         waitFor (not isVisible) gives the JS toggle up to 3s to settle.
         const urlChanged = !page.url().includes('/user/login');
-        const formVisible = await loginPage.ssoEmailInput.isVisible().catch(() => false);
-        expect(urlChanged || formVisible).toBeTruthy();
+        const formAppeared = await loginPage.ssoEmailInput
+            .waitFor({ state: 'visible', timeout: 3000 })
+            .then(() => true)
+            .catch(() => false);
+        expect(urlChanged || formAppeared).toBeTruthy();
     });
 
     test('should show an error when the SSO form is submitted with no email', async ({ loginPage }) => {

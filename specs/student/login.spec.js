@@ -74,8 +74,11 @@ test.describe('Login Page - SSO', () => {
         await loginPage.goto();
         await loginPage.clickSSOButton();
         const urlChanged = !page.url().includes('/user/login');
-        const formVisible = await loginPage.ssoEmailInput.isVisible().catch(() => false);
-        expect(urlChanged || formVisible).toBeTruthy();
+        const formAppeared = await loginPage.ssoEmailInput
+            .waitFor({ state: 'visible', timeout: 3000 })
+            .then(() => true)
+            .catch(() => false);
+        expect(urlChanged || formAppeared).toBeTruthy();
     });
 
     test('should show an error when the SSO form is submitted with no email', async ({ loginPage }) => {
