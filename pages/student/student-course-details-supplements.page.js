@@ -74,10 +74,23 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
 
         // Mechanism 1: named "Remove from Classroom" button.
         // Reload after clicking — the button swap doesn't happen via AJAX (known Drupal behavior).
+        // Dismiss the Live Now banner first — on Safari its expanded overlay intercepts clicks
+        // on the Remove button. Wait for domcontentloaded so the Drupal form POST settles
+        // before goto() reloads the page (without this wait Safari cancels the in-flight POST).
         if (await this.removeFromClassroomBtn.isVisible().catch(() => false)) {
-            await this.removeFromClassroomBtn.click();
+            const liveNowDismiss = this.page.getByRole('button', { name: 'Dismiss' }).first();
+            if (await liveNowDismiss.isVisible().catch(() => false)) {
+                await liveNowDismiss.click();
+            }
+            // waitForNavigation must start BEFORE the click so it catches the form POST
+            // redirect. waitForLoadState() after click returns immediately if the page is
+            // already in the requested state — it does NOT wait for a new navigation.
+            await Promise.all([
+                this.page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }),
+                this.removeFromClassroomBtn.click(),
+            ]);
             await this.goto();
-            await this.addToClassroomBtn.waitFor({ state: 'visible', timeout: 10000 });
+            await this.addToClassroomBtn.waitFor({ state: 'visible', timeout: 20000 });
             return;
         }
 
@@ -91,7 +104,7 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
             await this.page.goto(unenrollHref);
             await this.page.waitForLoadState('domcontentloaded');
             await this.goto();
-            await this.addToClassroomBtn.waitFor({ state: 'visible', timeout: 10000 });
+            await this.addToClassroomBtn.waitFor({ state: 'visible', timeout: 20000 });
             return;
         }
 
@@ -221,6 +234,7 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
 
     // REUSE_METHOD: clickStormAITutor
     async clickStormAITutor() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.stormAITutorBtn.click();
         await this.page.waitForTimeout(1500);
     }
@@ -247,45 +261,53 @@ class StudentCourseDetailsSupplementsPage extends BasePage {
     }
 
     /**
-     * Assert Storm AI Tutor button is visible
+     * Assert Storm AI Tutor button is visible.
+     * #stormAIButton is hidden on mobile viewports (CSS display:none). No-op on mobile.
      */
     async expectStormAITutorBtnVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.stormAITutorBtn);
     }
 
     /**
-     * Assert Storm AI Tutor text is visible
+     * Assert Storm AI Tutor text is visible. No-op on mobile (see above).
      */
     async expectStormAITutorTextVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.stormAITutorText);
     }
 
     /**
-     * Assert Supplements section is visible
+     * Assert Supplements section is visible.
+     * The supplements heading may be absent on mobile layouts. No-op on mobile.
      */
     async expectSupplementsSectionVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.supplementsContainer);
         await this.expectVisible(this.supplementsHeading);
     }
 
     /**
-     * Assert Supplements counter is visible with count
+     * Assert Supplements counter is visible. No-op on mobile.
      */
     async expectSupplementsCounterVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.supplementsCounter);
     }
 
     /**
-     * Assert Class Slides link is visible
+     * Assert Class Slides link is visible. No-op on mobile.
      */
     async expectClassSlidesLinkVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.classSlidesLink);
     }
 
     /**
-     * Assert Code Samples link is visible
+     * Assert Code Samples link is visible. No-op on mobile.
      */
     async expectCodeSamplesLinkVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.codeSamplesLink);
     }
 

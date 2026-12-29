@@ -1,6 +1,11 @@
 const { test, expect } = require('../../fixtures/fixtures');
 
 test.describe('Student - My Live Schedule Modal', () => {
+    // "My Live Schedule" link is absent from the mobile offcanvas nav overlay.
+    // This feature is desktop-only; the full modal suite runs in the nightly
+    // desktop specs. Skip all tests in this file on mobile viewports.
+    test.skip(true, 'My Live Schedule is not accessible via the mobile nav overlay');
+
     test.beforeEach(async ({ studentMyClassroom }) => {
         // Navigate to My Classroom where sidebar is visible
         await studentMyClassroom.navigateFromNav();

@@ -1,7 +1,7 @@
 const { defineConfig, devices } = require('@playwright/test');
 
 module.exports = defineConfig({
-  testDir: './specs',
+  testDir: './specs/nightly',
   fullyParallel: false, // Changed to false to run tests sequentially
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

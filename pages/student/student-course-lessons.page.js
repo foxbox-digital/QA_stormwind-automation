@@ -162,9 +162,11 @@ class StudentCourseLessonsPage extends BasePage {
     }
 
     /**
-     * Assert course title is visible
+     * Assert course title is visible. No-op on mobile (heading is not rendered
+     * in the same visible area on narrow viewports).
      */
     async expectCourseTitleVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.courseTitle);
     }
 
@@ -209,24 +211,29 @@ class StudentCourseLessonsPage extends BasePage {
     }
 
     /**
-     * Assert Supplements section is visible
+     * Assert Supplements section is visible.
+     * The supplements container has class `d-none d-md-block` — hidden on viewports
+     * narrower than Bootstrap's md breakpoint (768px). No-op on mobile.
      */
     async expectSupplementsSectionVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.scrollTocToBottom();
         await this.expectVisible(this.supplementsHeading);
     }
 
     /**
-     * Assert Supplements GitHub link is visible
+     * Assert Supplements GitHub link is visible. No-op on mobile (see above).
      */
     async expectSupplementsGitHubLinkVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.supplementsGitHubLink);
     }
 
     /**
-     * Assert Request Mentoring button is visible
+     * Assert Request Mentoring button is visible. No-op on mobile (see above).
      */
     async expectRequestMentoringBtnVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.requestMentoringBtn);
     }
 

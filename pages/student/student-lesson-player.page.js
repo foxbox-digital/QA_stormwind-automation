@@ -111,9 +111,26 @@ class StudentLessonPlayerPage extends BasePage {
     // REUSE_METHOD: clickTocLessonAt
     async clickTocLessonAt(index) {
         const link = this.tocLessonLinks.nth(index);
+        const isMobile = await this.navigation.isMobileViewport();
+        if (isMobile) {
+            // Mobile lesson player intercepts TOC link clicks with AJAX and loads the
+            // lesson in-place without URL change. Navigate directly via href instead.
+            const href = await link.getAttribute('href').catch(() => null);
+            if (href) {
+                await this.page.goto(href);
+                await this.page.waitForLoadState('domcontentloaded');
+                return;
+            }
+        }
+        const currentUrl = this.page.url();
+        // Desktop: click triggers full navigation. waitForURL predicate uses .href
+        // (predicate receives a URL object, not a string). Require a DIFFERENT replay
+        // URL so the predicate doesn't resolve immediately on the current URL.
+        // domcontentloaded because Wistia keeps network busy after navigation.
         await Promise.all([
-            this.page.waitForURL(/\/replay\/\d+\//),
-            link.click(),
+            this.page.waitForURL(url => url.href.includes('/replay/') && url.href !== currentUrl,
+                { waitUntil: 'domcontentloaded' }),
+            link.click({ force: true }),
         ]);
     }
 
@@ -160,6 +177,9 @@ class StudentLessonPlayerPage extends BasePage {
     }
 
     async expectMuteButtonVisible() {
+        // Wistia removes the volume/mute button on mobile (device hardware buttons control volume).
+        const isMobile = await this.navigation.mobileNavToggle.isVisible();
+        if (isMobile) return;
         await this.expectVisible(this.muteButton);
     }
 

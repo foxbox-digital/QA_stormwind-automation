@@ -42,7 +42,10 @@ class StudentNavigationPage extends BasePage {
         // Mobile hamburger toggle — only visible on viewports < lg (< 992px)
         this.mobileNavToggle = page.getByRole('button', { name: 'Toggle navigation' });
 
-        // Sidebar links (right side) — regex avoids brittle leading-space accessible names
+        // Sidebar links — regex avoids brittle leading-space accessible names.
+        // On mobile the overlay uses shorter labels: "Support" instead of
+        // "Contact Support", so the contact-support regex matches both.
+        // "My Live Schedule" is absent from the mobile overlay entirely.
         this.sidebarWebinars = page.getByRole('link', { name: /webinars/i }).first();
         this.sidebarNewsletter = page.getByRole('link', { name: /newsletter/i }).first();
         this.sidebarLiveCourseCalendar = page.getByRole('link', { name: /live course calendar/i }).first();
@@ -54,7 +57,20 @@ class StudentNavigationPage extends BasePage {
     // Navigation methods - Main tabs
     async navigateToMyClassroom() {
         await this.dismissNotificationPopup();
-        await this.openMobileNav();
+        // My Classroom URL is team-specific (e.g. /my_classroom/145163). The plain
+        // /my_classroom path is a 404 on this platform. Navigate via the nav link's
+        // href so we always use the correct user-specific URL (same pattern as
+        // navigateToLeaderboard which has the same constraint).
+        if (await this.mobileNavToggle.isVisible()) {
+            // Mobile: Bootstrap nav is collapsed — link is CSS-hidden but still in the DOM.
+            const href = await this.page.locator('a[href*="/my_classroom"]').first().getAttribute('href').catch(() => null);
+            if (href) {
+                await this.page.goto(href);
+                await this.page.waitForLoadState('domcontentloaded');
+                return;
+            }
+        }
+        // Desktop (or fallback): click the visible My Classroom nav link.
         await this.myClassroomLink.click();
         await this.page.waitForLoadState('domcontentloaded');
     }
@@ -78,6 +94,16 @@ class StudentNavigationPage extends BasePage {
 
     async navigateToLeaderboard() {
         await this.dismissNotificationPopup();
+        if (await this.mobileNavToggle.isVisible()) {
+            // Mobile: Leaderboard is absent from the offcanvas overlay. The nav link
+            // still exists in the DOM (just hidden) — read its href and navigate directly.
+            const href = await this.page.locator('a[href*="leaderboard"]').first().getAttribute('href').catch(() => null);
+            if (href) {
+                await this.page.goto(href);
+                await this.page.waitForLoadState('domcontentloaded');
+                return;
+            }
+        }
         await this.openMobileNav();
         await this.leaderboardLink.click();
         await this.page.waitForLoadState('domcontentloaded');
@@ -85,55 +111,109 @@ class StudentNavigationPage extends BasePage {
 
     // Sidebar navigation methods — each opens the mobile nav first so they
     // work regardless of whether the caller already opened it.
+    //
+    // On mobile, after openMobileNav() the offcanvas overlay covers the page footer.
+    // Footer links (first in DOM) become non-interactable behind the overlay; the
+    // overlay's copies of those links are appended after the footer in the DOM, so
+    // they are always .last(). Use .last() on mobile, .first() (the locator default)
+    // on desktop where there is no overlay.
     async clickWebinars() {
+        const isMobile = await this.isMobileViewport();
         await this.openMobileNav();
-        await this.sidebarWebinars.click();
+        if (isMobile) {
+            await this.page.getByRole('link', { name: /webinars/i }).last().click();
+        } else {
+            await this.sidebarWebinars.click();
+        }
         await this.page.waitForLoadState('domcontentloaded');
     }
 
     async clickNewsletter() {
+        const isMobile = await this.isMobileViewport();
         await this.openMobileNav();
-        await this.sidebarNewsletter.click();
+        if (isMobile) {
+            await this.page.getByRole('link', { name: /newsletter/i }).last().click();
+        } else {
+            await this.sidebarNewsletter.click();
+        }
         await this.page.waitForLoadState('domcontentloaded');
     }
 
     async clickLiveCourseCalendar() {
+        const isMobile = await this.isMobileViewport();
         await this.openMobileNav();
-        await this.sidebarLiveCourseCalendar.click();
+        if (isMobile) {
+            await this.page.getByRole('link', { name: /live course calendar/i }).last().click();
+        } else {
+            await this.sidebarLiveCourseCalendar.click();
+        }
         await this.page.waitForLoadState('domcontentloaded');
     }
 
     async clickContactSupport() {
+        const isMobile = await this.isMobileViewport();
         await this.openMobileNav();
-        await this.sidebarContactSupport.click();
+        // No waitForLoadState — Contact Support opens a modal, not a new page.
+        if (isMobile) {
+            await this.page.getByRole('link', { name: /contact.?support|^support$/i }).last().click();
+        } else {
+            await this.sidebarContactSupport.click();
+        }
     }
 
     async clickSendIdeas() {
+        const isMobile = await this.isMobileViewport();
         await this.openMobileNav();
-        await this.sidebarSendIdeas.click();
+        if (isMobile) {
+            await this.page.getByRole('link', { name: /send ideas/i }).last().click();
+        } else {
+            await this.sidebarSendIdeas.click();
+        }
         await this.page.waitForLoadState('domcontentloaded');
     }
 
     async clickMyLiveSchedule() {
+        const isMobile = await this.isMobileViewport();
         await this.openMobileNav();
+        // My Live Schedule is absent from the mobile overlay — no-op on mobile.
+        if (isMobile) return;
         await this.sidebarMyLiveSchedule.click();
         // Modal opens, no page navigation
     }
 
-    // Opens the mobile hamburger menu and waits for collapsed nav links to appear.
+    // Returns true on mobile viewports. Works even when the overlay is already open:
+    // the hamburger toggle is CSS-hidden once the overlay is showing, so it also
+    // checks whether the overlay logout link is visible (which only appears on mobile).
+    async isMobileViewport() {
+        if (await this.mobileNavToggle.isVisible()) return true;
+        const overlayLogout = this.page.locator('a[href*="/user/logout"]:not(.nav-link)').first();
+        return await overlayLogout.isVisible().catch(() => false);
+    }
+
+    // Opens the mobile offcanvas nav and waits for it to be fully visible.
     async openMobileNav() {
         if (!await this.mobileNavToggle.isVisible()) return;
-        // aria-expanded is reliably toggled by Bootstrap's collapse plugin on the
-        // hamburger button regardless of BS version (3 uses .in, 4+ uses .show).
-        // This avoids the false-positive from checking a nav link that also appears
-        // in page content (e.g. "My Classroom" link on the My Classroom page).
-        const isOpen = (await this.mobileNavToggle.getAttribute('aria-expanded')) === 'true';
+        // Two logout links exist in the DOM: one in the Bootstrap navbar collapse
+        // (class="nav-link ...", always hidden on mobile) and one in the offcanvas overlay
+        // (different class). :not(.nav-link) targets only the overlay link so the
+        // waitFor resolves when the overlay actually opens.
+        const overlayLogout = this.page.locator('a[href*="/user/logout"]:not(.nav-link)').first();
+        const isOpen = await overlayLogout.isVisible().catch(() => false);
         if (!isOpen) {
             await this.mobileNavToggle.click();
-            // Wait for Leaderboard link to become visible — it only exists inside
-            // the Bootstrap collapse, never in page content, so it's unambiguous.
-            await this.leaderboardLink.waitFor({ state: 'visible', timeout: 5000 });
+            await overlayLogout.waitFor({ state: 'visible', timeout: 5000 });
         }
+    }
+
+    // Closes the mobile offcanvas overlay (presses Escape) so subsequent page
+    // interactions aren't blocked by the overlay intercepting pointer events.
+    // No-op on desktop or when the overlay is already closed.
+    async closeMobileNav() {
+        const overlayLogout = this.page.locator('a[href*="/user/logout"]:not(.nav-link)').first();
+        const isOpen = await overlayLogout.isVisible().catch(() => false);
+        if (!isOpen) return;
+        await this.page.keyboard.press('Escape');
+        await overlayLogout.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
     }
 
     async searchCourses(term) {
@@ -163,7 +243,19 @@ class StudentNavigationPage extends BasePage {
 
     // Assertions - Main navigation
     async expectMainNavVisible() {
+        const isMobile = await this.isMobileViewport();
         await this.openMobileNav();
+        if (isMobile) {
+            // Mobile: overlay is now open. Main nav links are present in the overlay
+            // but their DOM positions overlap page-content links making them unreliable
+            // to target by role/name. sidebarWebinars being visible is the definitive
+            // proof the full nav overlay loaded (openMobileNav waits for it).
+            await this.expectVisible(this.sidebarWebinars);
+            // Close the overlay so subsequent page interactions (clicks, scrolls) are not
+            // blocked by the overlay intercepting pointer events.
+            await this.closeMobileNav();
+            return;
+        }
         await this.expectVisible(this.myClassroomLink);
         await this.expectVisible(this.coursesLink);
         await this.expectVisible(this.learningPathsLink);
@@ -191,12 +283,15 @@ class StudentNavigationPage extends BasePage {
 
     // Assertions - Sidebar
     async expectSidebarLinksVisible() {
+        const isMobile = await this.isMobileViewport();
         await this.openMobileNav();
         await this.expectVisible(this.sidebarWebinars);
         await this.expectVisible(this.sidebarNewsletter);
         await this.expectVisible(this.sidebarLiveCourseCalendar);
         await this.expectVisible(this.sidebarContactSupport);
         await this.expectVisible(this.sidebarSendIdeas);
+        // Close the overlay so subsequent page interactions are not blocked
+        if (isMobile) await this.closeMobileNav();
     }
 }
 

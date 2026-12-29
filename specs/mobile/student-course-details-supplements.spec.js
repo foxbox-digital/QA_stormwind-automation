@@ -111,6 +111,10 @@ test.describe('Student - Course Details with Supplements', () => {
         // STEP 1: Navigate to Python Foundations
         await studentCourseDetailsSupplements.goto();
 
+        // Storm AI Tutor button (#stormAIButton) is CSS-hidden on mobile viewports.
+        const isMobile = await studentCourseDetailsSupplements.navigation.mobileNavToggle.isVisible();
+        test.skip(isMobile, 'Storm AI Tutor button is CSS-hidden on mobile viewports');
+
         // STEP 2: Validate Storm AI Tutor button is visible
         await studentCourseDetailsSupplements.expectStormAITutorBtnVisible();
 

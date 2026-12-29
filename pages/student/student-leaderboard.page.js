@@ -246,7 +246,9 @@ class StudentLeaderboardPage extends BasePage {
     // REUSE_METHOD: clickFilterTab
     async clickFilterTab(tab) {
         await tab.click();
-        await this.page.waitForLoadState('networkidle');
+        // networkidle can hang indefinitely on mobile due to background analytics;
+        // domcontentloaded is sufficient to confirm the tab switch settled.
+        await this.page.waitForLoadState('domcontentloaded');
     }
 
     /**

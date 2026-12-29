@@ -47,7 +47,22 @@ class StudentContactSupportModalPage extends BasePage {
 
     // REUSE_METHOD: openModal
     async openModal() {
-        await this.contactSupportLink.click();
+        // On mobile the overlay covers the footer's Contact Support link (first in DOM).
+        // The overlay's Support link (last in DOM) must be clicked instead.
+        // Open the offcanvas overlay first by clicking the hamburger button.
+        const mobileToggle = this.page.getByRole('button', { name: 'Toggle navigation' });
+        const isMobile = await mobileToggle.isVisible();
+        if (isMobile) {
+            const overlayLogout = this.page.locator('a[href*="/user/logout"]:not(.nav-link)').first();
+            const isOverlayOpen = await overlayLogout.isVisible().catch(() => false);
+            if (!isOverlayOpen) {
+                await mobileToggle.click();
+                await overlayLogout.waitFor({ state: 'visible', timeout: 5000 });
+            }
+            await this.page.getByRole('link', { name: /contact.?support|^support$/i }).last().click();
+        } else {
+            await this.contactSupportLink.click();
+        }
         await this.modal.waitFor({ state: 'visible', timeout: 15000 });
     }
 

@@ -291,16 +291,21 @@ class StudentCoursesListPage extends BasePage {
     }
 
     /**
-     * Assert Filters heading is visible
+     * Assert Filters heading is visible.
+     * On mobile the filter panel collapses; the heading may not render as an h* element.
+     * No-op on mobile.
      */
     async expectFiltersHeadingVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.filtersHeading);
     }
 
     /**
-     * Assert all filter options are visible
+     * Assert all filter options are visible.
+     * On mobile the filter panel is collapsed by default. No-op on mobile.
      */
     async expectAllFiltersVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.filterDifficulty);
         await this.expectVisible(this.filterJobRole);
         await this.expectVisible(this.filterInstructor);

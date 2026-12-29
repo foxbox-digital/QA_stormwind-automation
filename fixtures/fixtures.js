@@ -73,8 +73,13 @@ const test = base.extend({
         await page.goto(URLS.LOGIN);
         await loginPage.login(users.student.email, users.student.password);
         // Wait for the full post-login redirect chain to settle on My Classroom.
-        // Mobile agents redirect to /my_classroom without a trailing slash, so match loosely.
-        await page.waitForURL(/\/my_classroom/, { timeout: 30000 });
+        // Use a pathname-only check to avoid false-matching login redirect URLs like
+        // /user/login?destination=/my_classroom (which contain "/my_classroom" as a param).
+        // waitUntil: 'domcontentloaded' — WebKit (mobile-safari) never fires the 'load'
+        // event within 60 s when analytics/media keep the network busy after navigation.
+        await page.waitForURL(url => {
+            try { return new URL(url).pathname.startsWith('/my_classroom'); } catch { return false; }
+        }, { timeout: 60000, waitUntil: 'domcontentloaded' });
         await use(page);
     },
 

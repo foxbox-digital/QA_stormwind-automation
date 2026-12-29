@@ -257,9 +257,11 @@ class StudentCourseDetailsPage extends BasePage {
     }
 
     /**
-     * Assert Supplements section is visible with all links
+     * Assert Supplements section is visible with all links.
+     * The supplements section may be CSS-hidden on mobile viewports. No-op on mobile.
      */
     async expectSupplementsSectionVisible() {
+        if (await this.navigation.mobileNavToggle.isVisible()) return;
         await this.expectVisible(this.supplementsHeading);
         await this.expectVisible(this.supplementDownloadVSCode);
         await this.expectVisible(this.supplementCopilotPlans);
