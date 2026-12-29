@@ -123,14 +123,16 @@ class StudentNavigationPage extends BasePage {
     // Opens the mobile hamburger menu and waits for collapsed nav links to appear.
     async openMobileNav() {
         if (!await this.mobileNavToggle.isVisible()) return;
-        // Bootstrap adds .show to .navbar-collapse only when the menu is expanded.
-        // This is more reliable than checking a nav link, which may also appear in
-        // page content and produce a false "already open" result.
-        const navCollapse = this.page.locator('.navbar-collapse.show');
-        const isOpen = await navCollapse.count().then(n => n > 0);
+        // aria-expanded is reliably toggled by Bootstrap's collapse plugin on the
+        // hamburger button regardless of BS version (3 uses .in, 4+ uses .show).
+        // This avoids the false-positive from checking a nav link that also appears
+        // in page content (e.g. "My Classroom" link on the My Classroom page).
+        const isOpen = (await this.mobileNavToggle.getAttribute('aria-expanded')) === 'true';
         if (!isOpen) {
             await this.mobileNavToggle.click();
-            await navCollapse.waitFor({ state: 'visible', timeout: 5000 });
+            // Wait for Leaderboard link to become visible — it only exists inside
+            // the Bootstrap collapse, never in page content, so it's unambiguous.
+            await this.leaderboardLink.waitFor({ state: 'visible', timeout: 5000 });
         }
     }
 
